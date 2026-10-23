@@ -2,6 +2,7 @@
 
 <html lang="en">
 <head>
+<title>Cini·moD</title>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <style>
@@ -3160,18 +3161,1217 @@ input:focus, select:focus, textarea:focus {
   .standalone-clock-strip .clock-item:nth-child(5) { box-shadow: inset 0 3px 0 rgba(236,72,153,.95) !important; }
   .standalone-clock-strip .clock-item:nth-child(6) { box-shadow: inset 0 3px 0 rgba(250,204,21,.95) !important; }
 </style>
+
+<style id="market-and-headlines-styles">
+  /* Compact market and headlines strip, independent of the dashboard's card styling. */
+  #market-news-bar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(305px, 385px) minmax(0, 1fr);
+    align-items: center;
+    gap: 0;
+    min-height: 56px;
+    padding: 6px max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px));
+    background: linear-gradient(105deg, rgba(9,15,25,.98), rgba(12,18,32,.98) 65%, rgba(12,22,36,.98));
+    border-bottom: 1px solid rgba(41,217,255,.20);
+    box-shadow: 0 9px 28px rgba(0,0,0,.32);
+    -webkit-backdrop-filter: blur(17px);
+    backdrop-filter: blur(17px);
+    color: #eaf9ff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif;
+  }
+  #market-news-bar * { box-sizing: border-box; }
+  #market-news-bar .mn-eyebrow {
+    flex: 0 0 auto;
+    font-size: 10px;
+    letter-spacing: .1em;
+    font-weight: 800;
+    color: #64dfea;
+    white-space: nowrap;
+  }
+  #market-news-bar .mn-stock-section {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 7px;
+    padding-right: 11px;
+    border-right: 1px solid rgba(255,255,255,.12);
+  }
+  #stockCompanySelect {
+    flex: 0 1 auto;
+    width: 150px !important;
+    max-width: 150px !important;
+    min-width: 94px !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    margin: 0 !important;
+    padding: 4px 21px 4px 8px !important;
+    border-radius: 9px !important;
+    border: 1px solid rgba(41,217,255,.3) !important;
+    background: #152336 !important;
+    color: #e9faff !important;
+    font-size: 11px !important;
+    font-weight: 750;
+    box-shadow: none !important;
+    cursor: pointer;
+  }
+  #market-news-bar .mn-quote-wrap {
+    display: flex;
+    flex: 1 1 122px;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 108px;
+    max-width: 185px;
+    overflow: hidden;
+    height: 36px;
+  }
+  #marketQuote {
+    display: block;
+    width: 118%;
+    min-width: 125px;
+    min-height: 34px;
+    transform: scale(.85);
+    transform-origin: left center;
+  }
+  #market-news-bar .mn-quote-placeholder {
+    display: inline-block;
+    padding: 3px;
+    font-size: 11px;
+    color: #afc2cc;
+  }
+  #market-news-bar .mn-stock-link {
+    color: #8ddae9;
+    font-size: 16px;
+    font-weight: 650;
+    text-decoration: none;
+    flex: 0 0 auto;
+    line-height: 1;
+  }
+  #market-news-bar .mn-stock-link:hover { color: #fff; }
+  #market-news-bar .mn-news-section {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 10px;
+    padding-left: 12px;
+  }
+  #market-news-bar .mn-news-labels {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 3px;
+  }
+  #market-news-bar .mn-news-status {
+    color: #8b9cac;
+    font-size: 10px;
+    white-space: nowrap;
+    max-width: 136px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #market-news-bar .mn-news-window {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  }
+  #market-news-bar .mn-news-track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    min-width: 100%;
+    white-space: nowrap;
+  }
+  #market-news-bar .mn-news-track.is-running {
+    animation: mn-news-marquee var(--mn-news-duration, 60s) linear infinite;
+  }
+  #market-news-bar .mn-news-window:hover .mn-news-track,
+  #market-news-bar .mn-news-window:focus-within .mn-news-track {
+    animation-play-state: paused;
+  }
+  @keyframes mn-news-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  #market-news-bar .mn-news-set { display:flex; align-items:center; gap: 26px; padding-right: 26px; flex: 0 0 auto; }
+  #market-news-bar .mn-news-story {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #e0eaf2;
+    font-size: 12px;
+    line-height: 1.3;
+    font-weight: 550;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  #market-news-bar .mn-news-story:hover { color: #6ee4fa; text-decoration: underline; }
+  #market-news-bar .mn-story-dot { width:5px; height:5px; background: #4dbace; border-radius:50%; flex:0 0 auto; }
+  #market-news-bar .mn-story-date { color: #7ef0db; font-size: 10px; font-weight: 800; letter-spacing: .035em; }
+  #market-news-bar .mn-story-source { color: #97a6bc; font-size: 10px; font-weight: 700; }
+  #market-news-bar .mn-headlines-message { color: #a5b3c4; font-size: 12px; padding: 0 12px; white-space: normal; }
+  #market-news-bar .mn-news-buttons { display:flex; gap: 5px; flex: 0 0 auto; }
+  #market-news-bar .mn-news-button {
+    appearance:none;
+    display:grid;
+    place-items:center;
+    width:30px;
+    height:30px;
+    min-width:30px;
+    min-height:30px;
+    padding:0;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,.11);
+    color:#c2edfa;
+    background:rgba(255,255,255,.05);
+    cursor:pointer;
+    font-size:17px;
+    line-height:1;
+  }
+  #market-news-bar .mn-news-button:hover { color:#fff; border-color:rgba(41,217,255,.5); background:rgba(41,217,255,.12); }
+  #market-news-bar .mn-news-button:focus-visible,
+  #stockCompanySelect:focus-visible,
+  #market-news-bar a:focus-visible { outline:2px solid #4fdef6 !important; outline-offset:2px; }
+  #market-news-bar .mn-news-button:disabled { opacity:.45; cursor:wait; }
+  #market-news-bar .mn-spin { animation:mn-spin 1s linear infinite; }
+  @keyframes mn-spin { to { transform:rotate(360deg); } }
+  @media (max-width: 970px) {
+    #market-news-bar { grid-template-columns: minmax(0,1fr); gap:8px; padding-top:8px; padding-bottom:8px; position:relative; }
+    #market-news-bar .mn-stock-section { border-right:0; padding-right:0; }
+    #market-news-bar .mn-news-section { padding:8px 0 0; border-top:1px solid rgba(255,255,255,.08); }
+  }
+  @media (max-width: 480px) {
+    #market-news-bar { padding-inline: 11px; }
+    #market-news-bar .mn-stock-section { gap:8px; }
+    #stockCompanySelect { width:134px !important; max-width:134px !important; }
+    #market-news-bar .mn-quote-wrap { min-width: 104px; }
+    #market-news-bar .mn-news-section { gap:8px; }
+    #market-news-bar .mn-news-status { max-width:80px; }
+    #market-news-bar .mn-news-set { gap:18px; padding-right:18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #market-news-bar .mn-news-window { overflow-x:auto; -webkit-mask-image:none; mask-image:none; }
+    #market-news-bar .mn-news-track.is-running { animation:none; }
+    #market-news-bar .mn-news-set:nth-child(2) { display:none; }
+    #market-news-bar .mn-spin { animation:none; }
+  }
+  /* Tiny, single-stock quote row: symbol picker, quote with directional arrow, and session status. */
+  #market-news-bar {
+    grid-template-columns: minmax(0, 291px) minmax(0, 1fr);
+    min-height: 42px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+  #market-news-bar .mn-stock-section { gap: 6px; padding-right: 9px; min-height: 27px; }
+  #market-news-bar .mn-stock-section > .mn-eyebrow { display: none; }
+  #stockCompanySelect {
+    flex: 0 0 73px;
+    width: 73px !important;
+    max-width: 73px !important;
+    min-width: 73px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 2px 14px 2px 7px !important;
+    font-size: 11px !important;
+    border-radius: 7px !important;
+  }
+  #market-news-bar .mn-quote-wrap {
+    flex: 1 1 129px;
+    height: 23px;
+    min-width: 111px;
+    max-width: none;
+    align-items: flex-start;
+    overflow: hidden;
+  }
+  #marketQuote {
+    display: block;
+    width: 170px;
+    min-width: 170px;
+    min-height: 36px;
+    transform: translateY(-1px) scale(.80);
+    transform-origin: top left;
+    pointer-events: none !important;
+    user-select: none;
+  }
+  #market-news-bar .mn-market-status {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    font-size: 10px;
+    font-weight: 750;
+    color: #b5bfcb;
+  }
+  #market-news-bar .mn-market-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #8e99ab;
+  }
+  #market-news-bar .mn-market-status.is-open { color: #86e9b3; }
+  #market-news-bar .mn-market-status.is-open::before { background: #4ade80; box-shadow: 0 0 6px rgba(74,222,128,.4); }
+  #market-news-bar .mn-news-section { gap: 8px; padding-left: 10px; }
+  #market-news-bar .mn-news-window { height: 29px; }
+  @media (max-width: 970px) {
+    #market-news-bar { grid-template-columns: minmax(0,1fr); gap: 4px; }
+    #market-news-bar .mn-stock-section { border-right: 0; }
+    #market-news-bar .mn-quote-wrap { flex: 0 0 137px; }
+    #market-news-bar .mn-news-section { padding-top: 4px; }
+  }
+  @media (max-width: 480px) {
+    #stockCompanySelect { width: 73px !important; max-width: 73px !important; min-width: 73px !important; }
+    #market-news-bar .mn-quote-wrap { min-width: 115px; max-width: 137px; }
+    #market-news-bar .mn-stock-section { gap: 6px; }
+  }
+  /* Small, native quote display: no clipped third-party widgets or outgoing stock links. */
+  #market-news-bar { grid-template-columns:minmax(0,310px) minmax(0,1fr); }
+  #market-news-bar .mn-stock-section { gap:8px; min-width:0; }
+  #market-news-bar .mn-quote-wrap {
+    display:flex; flex:1 1 106px; min-width:98px; max-width:none;
+    height:27px; align-items:center; overflow:visible; justify-content:flex-start;
+  }
+  #market-news-bar #marketQuote.mn-price {
+    display:inline-flex; align-items:center; gap:5px; width:auto !important;
+    min-width:0 !important; min-height:0 !important; height:auto !important;
+    padding:0; margin:0; white-space:nowrap; transform:none !important;
+    font-size:14px; font-weight:800; letter-spacing:.01em; line-height:1.2;
+    color:#f4f7ff; user-select:text; pointer-events:auto !important;
+  }
+  #market-news-bar #marketQuote.mn-price.is-loading {font-size:11px; font-weight:650; color:#b5c1d3;}
+  #market-news-bar #marketQuote.mn-price.is-error {font-size:11px; font-weight:650; color:#eab6bb;}
+  #market-news-bar .mn-direction { font-size:13px; font-weight:900; line-height:1; }
+  #market-news-bar .mn-direction.up {color:#4ade80;}
+  #market-news-bar .mn-direction.down {color:#fb7185;}
+  #market-news-bar .mn-direction.flat {color:#c5cedb;}
+  @media (max-width:970px) {
+    #market-news-bar {grid-template-columns:minmax(0,1fr);}
+    #market-news-bar .mn-quote-wrap {flex:1 1 106px; min-width:95px;}
+  }
+  @media (max-width:480px) {
+    #market-news-bar .mn-stock-section {gap:7px;}
+    #market-news-bar #marketQuote.mn-price {font-size:13px;}
+    #market-news-bar .mn-quote-wrap {flex:1 1 94px; min-width:87px;}
+    #market-news-bar .mn-market-status {font-size:10px;}
+  }
+  /* Keep stock price, direction arrow, and market status together. */
+  #market-news-bar { grid-template-columns: max-content minmax(0, 1fr); }
+  #market-news-bar .mn-stock-section {
+    width: max-content;
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+  #market-news-bar .mn-quote-wrap {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+  #market-news-bar .mn-market-status { margin-left: 1px; }
+  @media (max-width: 970px) {
+    #market-news-bar { grid-template-columns: minmax(0, 1fr); }
+    #market-news-bar .mn-stock-section { width: max-content; max-width: 100%; }
+    #market-news-bar .mn-quote-wrap { flex: 0 0 auto; width: auto; min-width: 0; }
+  }
+</style>
+
+<style id="desktop-radio-dashboard-v1">
+  /* Desktop-first layout: full-width modules and a real primary radio hero. */
+  :root {
+    --desk-pink: #d94b99;
+    --desk-pink-soft: rgba(217, 75, 153, .20);
+    --desk-outline: rgba(167, 190, 220, .14);
+    --desk-panel: #111821;
+  }
+  html { color-scheme: dark; }
+  body {
+    overflow-x: hidden !important;
+    background:
+      radial-gradient(ellipse at 7% 0%,rgba(61,124,255,.135),transparent 32%),
+      radial-gradient(ellipse at 92% 17%,rgba(139,92,246,.125),transparent 29%),
+      radial-gradient(ellipse at 78% 68%,rgba(217,75,153,.055),transparent 35%),
+      linear-gradient(160deg,#06090e 0%,#0b1119 56%,#060910 100%) !important;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  }
+  body, .app, .widget-grid { min-width: 0; }
+  .app {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 22px 44px !important;
+  }
+  /* Six clean time tiles extend horizontally across the screen. */
+  .standalone-clock-strip {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 14px 22px 16px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255,255,255,.10) !important;
+    border-radius: 0 !important;
+    background: linear-gradient(90deg, rgba(11,17,26,.99),rgba(14,20,32,.98),rgba(17,17,31,.98)) !important;
+    box-shadow: none !important;
+  }
+  .standalone-clock-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 1px;
+    margin: 0 0 10px !important;
+    color: #e1edfa !important;
+    font-size: 10px !important;
+    letter-spacing: .17em !important;
+    font-weight: 850 !important;
+  }
+  .clock-heading-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--electric-mint); box-shadow: 0 0 12px rgba(0,245,212,.5); }
+  .clock-heading-detail { margin-left:auto; font-size: 10px; color:#8191a9; font-weight:700; letter-spacing:.11em; }
+  .standalone-clock-strip .clock-row {
+    display: grid !important;
+    grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+    gap: 11px !important;
+  }
+  .standalone-clock-strip .clock-item {
+    min-height: 86px !important;
+    padding: 12px 10px 10px !important;
+    border-radius: 14px !important;
+    background: linear-gradient(145deg,rgba(255,255,255,.056),rgba(255,255,255,.017)) !important;
+    border: 1px solid rgba(255,255,255,.085) !important;
+    transition: background .2s ease, border-color .2s ease !important;
+  }
+  .standalone-clock-strip .clock-item:hover { transform:none !important; background:rgba(255,255,255,.065) !important; border-color:rgba(103,175,234,.32) !important; }
+  .standalone-clock-strip .clock-item .label { color:#9cb1cb !important; font-size:10px !important; font-weight:800 !important; }
+  .standalone-clock-strip .clock-item .time { color:#f7fbff !important; font-size: clamp(21px,1.55vw,31px) !important; font-weight:800 !important; margin-top:4px !important; letter-spacing:-.045em !important; }
+  .standalone-clock-strip .clock-item .date { color:#91a0b8 !important; font-size:10px !important; margin-top: 5px !important; }
+  /* Keep the stock/news strip full bleed but subordinate to the radio. */
+  #market-news-bar {
+    position:relative !important;
+    top:auto !important;
+    z-index: 15 !important;
+    margin: 0 0 20px !important;
+    min-height: 49px !important;
+    padding: 6px 22px !important;
+    background: rgba(8,13,22,.93) !important;
+    border-color: rgba(255,255,255,.09) !important;
+    box-shadow:none !important;
+  }
+  #market-news-bar .mn-news-button:hover { border-color:rgba(217,75,153,.5) !important; }
+  /* Primary feature: high-contrast, roomy radio panel with an active visualizer. */
+  #music-player-shell {
+    display:grid !important;
+    grid-template-columns: minmax(295px,.79fr) minmax(0,1.21fr) !important;
+    align-items: stretch !important;
+    gap: clamp(28px,3.8vw,82px) !important;
+    width: calc(100% - 44px) !important;
+    max-width: none !important;
+    min-height: 406px !important;
+    margin: 0 22px 20px !important;
+    padding: clamp(25px,2.4vw,42px) clamp(28px,3.5vw,72px) !important;
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    border: 1px solid rgba(104,157,215,.23) !important;
+    background:
+      radial-gradient(ellipse at 10% 38%,rgba(0,245,212,.13),transparent 36%),
+      radial-gradient(ellipse at 69% 7%,rgba(61,124,255,.12),transparent 41%),
+      radial-gradient(ellipse at 100% 90%,rgba(217,75,153,.10),transparent 31%),
+      linear-gradient(118deg,rgba(19,31,43,.97),rgba(13,19,29,.98) 62%,rgba(19,20,35,.98)) !important;
+    box-shadow: 0 16px 46px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.05) !important;
+  }
+  #music-player-shell::before {
+    content:"";position:absolute;left:0;top:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--electric-mint),var(--electric-cyan),var(--electric-blue),var(--electric-violet),var(--desk-pink));opacity:.85;
+  }
+  #music-player-shell .desktop-radio-art {
+    position:relative !important;
+    display:flex !important;
+    min-width:0;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  #music-player-shell .radio-art-ambient {
+    position:absolute;
+    width: min(36vw,370px);aspect-ratio:1;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(0,245,212,.09),rgba(61,124,255,.06) 50%,transparent 73%);
+    filter:blur(24px);
+    pointer-events:none;
+  }
+  #music-player-shell .music-artwork {
+    width:clamp(240px,20vw,315px) !important;
+    max-width:100% !important;
+    margin:0 auto !important;
+    border-radius:25px !important;
+    box-shadow: 0 18px 54px rgba(0,0,0,.42),0 0 65px rgba(41,217,255,.09) !important;
+  }
+  #music-player-shell .music-artwork-mark { font-size: clamp(40px,3vw,56px) !important; }
+  .radio-art-footer {
+    position:relative;
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    margin-top:16px;color:#90a3b8;font-size:10px;font-weight:800;letter-spacing:.135em;white-space:nowrap;
+  }
+  .radio-frequency-wave { color:var(--electric-cyan);font-size:24px;line-height:0; }
+  #music-player-shell .desktop-radio-console {
+    display:flex !important; flex-direction:column !important;
+    align-items:stretch !important;justify-content:center !important;
+    min-width:0;max-width:920px;position:relative;
+  }
+  #music-player-shell .music-player-topline {
+    margin:0 0 16px !important;
+    border:0 !important;
+  }
+  #music-player-shell .music-player-eyebrow { color:#9bb0c6 !important;font-size:11px !important;letter-spacing:.2em !important; }
+  #music-player-shell .music-player-live { color:var(--electric-mint) !important;margin-top:9px !important;font-size:11px !important;letter-spacing:.12em !important; }
+  #music-player-shell .music-track-info {
+    align-items:flex-start !important;
+    text-align:left !important;
+    padding:0 !important;
+    gap:5px !important;
+    margin:0 !important;
+  }
+  #music-player-shell #radioName {
+    color:#fff !important;text-align:left !important;
+    font-size:clamp(34px,3.05vw,59px) !important;
+    font-weight:850 !important;line-height:1.05 !important;
+    letter-spacing:-.048em !important;
+  }
+  #music-player-shell #radio-info { align-items:flex-start !important; text-align:left !important; }
+  #music-player-shell #radioSubtitle {
+    text-align:left !important;color:#a7bad0 !important;
+    font-size:16px !important;font-weight:550 !important;
+  }
+  #music-player-shell #radioStatus {
+    align-self:flex-start !important;text-align:left !important;
+    min-height:20px;margin-top:8px;
+    font-size:12px !important;
+    font-weight:700 !important;
+    color:#95a7bc;
+  }
+  #music-player-shell .music-controls {
+    display:grid !important;
+    grid-template-columns:55px 78px 55px !important;
+    justify-content:start !important;
+    gap:16px !important;
+    margin:19px 0 24px !important;
+  }
+  #music-player-shell .music-skip {
+    width:55px !important;height:55px !important;
+    min-width:55px !important;min-height:55px !important;
+    font-size:35px !important;
+    border:1px solid rgba(255,255,255,.16) !important;
+    background:rgba(255,255,255,.065) !important;
+    transition:background .2s ease,transform .2s ease !important;
+  }
+  #music-player-shell .music-skip:hover { background:rgba(61,124,255,.18) !important;transform:translateY(-2px) !important; }
+  #music-player-shell #radioPlayBtn {
+    width:78px !important;height:78px !important;min-width:78px !important;min-height:78px !important;
+    border-radius:50% !important;
+    color:#031522 !important;
+    background:linear-gradient(135deg,var(--electric-mint) 0%,var(--electric-cyan) 55%,#558cff 100%) !important;
+    box-shadow:0 8px 26px rgba(41,217,255,.19) !important;
+  }
+  #music-player-shell #radioPlayBtn:hover { transform:scale(1.055) !important;filter:brightness(1.08) !important; }
+  #music-player-shell #radioPlayIcon { font-size:29px !important; }
+  #music-player-shell .radio-station-directory {
+    width:100%;margin-top:4px;
+  }
+  .station-directory-heading {
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    color:#a3b6cc;font-size:10px;font-weight:850;letter-spacing:.11em;
+    margin-bottom:10px;
+  }
+  .station-directory-heading span:last-child { color:#798ca5;font-weight:650;letter-spacing:.07em; }
+  .radio-station-buttons {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  }
+  .radio-station-choice {
+    display:flex;align-items:center;gap:9px;min-width:0;
+    cursor:pointer;text-align:left;color:#d8e4f1;
+    padding:11px 12px;border-radius:13px;
+    border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.042);
+    font:inherit;
+    transition:background .16s,border-color .16s,transform .16s;
+  }
+  .radio-station-choice:hover { background:rgba(61,124,255,.12);border-color:rgba(61,124,255,.4);transform:translateY(-1px); }
+  .radio-station-choice.is-active {
+    background:linear-gradient(135deg,rgba(0,245,212,.10),rgba(61,124,255,.09));
+    border-color:rgba(41,217,255,.45);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  .station-choice-number { align-self:flex-start;color:#7091af;font-size:11px;font-weight:850; }
+  .station-choice-main { min-width:0;display:flex;flex-direction:column;gap:3px;flex:1; }
+  .station-choice-main strong { font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+  .station-choice-main small { font-size:10px;color:#8fa1b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+  .station-choice-indicator { width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#536277; }
+  .radio-station-choice.is-active .station-choice-indicator { background:var(--electric-mint);box-shadow:0 0 12px rgba(0,245,212,.65); }
+  #music-player-shell .music-station-hint { margin-top:13px !important;text-align:left !important;color:#7389a1 !important;font-size:11px !important; }
+  /* Hierarchy: Weather and Quick Links get the full first row. */
+  .widget-grid {
+    display:grid !important;
+    grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) !important;
+    gap:18px !important;
+    margin-top:0 !important;
+    align-items:stretch !important;
+  }
+  .widget-grid > .card { grid-column:auto !important;min-width:0; }
+  .widget-grid .card, .widget-grid .compact-card, .widget-grid .ultra-compact {
+    padding:22px 24px !important;
+    border-radius:20px !important;
+    border:1px solid var(--desk-outline) !important;
+    background:linear-gradient(150deg,rgba(26,33,44,.92),rgba(13,19,28,.96)) !important;
+    box-shadow:0 10px 34px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.025) !important;
+    transform:none !important;
+  }
+  .widget-grid .card::before { background:linear-gradient(90deg,var(--electric-mint),var(--electric-cyan),var(--electric-blue),var(--electric-violet),var(--desk-pink)) !important; }
+  .widget-grid .card:hover { transform:none !important;border-color:rgba(133,178,221,.26) !important;box-shadow:0 10px 34px rgba(0,0,0,.19) !important; }
+  .widget-grid .widget-header {
+    display:flex !important;align-items:center !important;justify-content:space-between !important;
+    min-height:auto !important;padding:0 0 13px !important;
+    margin-bottom:16px !important;border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .widget-grid .widget-header h2 { margin:0 !important;font-size:20px !important;font-weight:800 !important;letter-spacing:-.025em !important; }
+  .widget-grid .widget-header h2::before { width:35px;height:35px;margin-right:12px;border-radius:11px;font-size:17px; }
+  .widget-grid .widget-body { opacity:1 !important;overflow:visible !important;max-height:none !important;display:block !important; }
+  .widget-grid .weather-grid {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:12px !important;
+  }
+  .widget-grid .weather-card {
+    min-height: 164px !important;
+    padding:18px !important;
+    background:linear-gradient(140deg,rgba(255,255,255,.062),rgba(255,255,255,.018)) !important;
+    border:1px solid rgba(255,255,255,.075) !important;
+    border-radius:15px !important;
+    box-shadow:none !important;
+  }
+  .widget-grid .weather-card [data-role="city"] { font-size:12px !important;font-weight:800 !important;color:#b2c5e2 !important;letter-spacing:.02em; }
+  .widget-grid .weather-card [data-role="current-temp"] { font-size:clamp(32px,2.45vw,47px) !important;font-weight:850 !important;line-height:1.1;margin:7px 0 12px !important;color:#f9fbff !important;letter-spacing:-.045em; }
+  .widget-grid .weather-card [data-role="today-line"],
+  .widget-grid .weather-card [data-role="tmrw-line"],
+  .widget-grid .weather-card [data-role="next-line"] { font-size:12px !important;line-height:1.6 !important;white-space:normal !important;color:#9db1ca !important; }
+  .widget-grid .weather-card [data-role="today-line"] { color:#92e0f2 !important; }
+  .widget-grid .weather-card [data-role="tmrw-line"] { color:#b3a8ee !important; }
+  .widget-grid .weather-card [data-role="next-line"] { color:#d4a0c3 !important; }
+  .dashboard-links .quick-links-section { gap:18px !important; }
+  .dashboard-links .quick-links-heading { font-size:11px !important;font-weight:850 !important;letter-spacing:.10em !important;text-transform:uppercase; }
+  .dashboard-links .quick-links-group { gap:10px !important; }
+  .dashboard-links .links-grid { grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:8px !important; }
+  .dashboard-links .links-grid.utility-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  .dashboard-links .links-grid.banking-grid { grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
+  .dashboard-links .link-tile {
+    min-height:48px !important;
+    padding:10px 6px !important;
+    font-size:12px !important;
+    font-weight:700 !important;
+    border-radius:11px !important;
+    line-height:1.25 !important;
+    background:rgba(255,255,255,.043) !important;
+    border-color:rgba(255,255,255,.09) !important;
+    box-shadow:none !important;
+  }
+  .dashboard-links .link-tile:hover { transform:translateY(-1px) !important;border-color:rgba(217,75,153,.48) !important;background:rgba(217,75,153,.10) !important; }
+  .dashboard-tip .grid.three { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  .dashboard-tip .field { margin-bottom:16px !important; }
+  .dashboard-tip .segmented { grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
+  .dashboard-tip .result { padding:16px !important;min-height:94px; }
+  .dashboard-tip .result .value { font-size:clamp(17px,1.4vw,25px) !important; }
+  .widget-grid .button-row { margin-top:14px; }
+  .widget-grid input, .widget-grid textarea { font-size:14px !important;min-height:43px !important;border-radius:11px !important; }
+  .widget-grid .button { min-height:42px !important; }
+  .dashboard-notes textarea { min-height:190px !important;line-height:1.6 !important; }
+  .dashboard-notes .button-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  /* Refined dark-pink touches while preserving cyan/mint/blue/violet colors. */
+  .dashboard-notes .button.primary, .dashboard-tip .segmented button.active {
+    background:linear-gradient(120deg,rgba(91,75,196,.65),rgba(217,75,153,.40)) !important;
+    border-color:rgba(217,75,153,.40) !important;
+    color:#fff !important;
+  }
+  .widget-grid :is(button,a,input,textarea):focus-visible,
+  #music-player-shell button:focus-visible {
+    outline:2px solid var(--electric-cyan) !important;outline-offset:3px !important;
+  }
+  @media (max-width:1450px) {
+    #music-player-shell { grid-template-columns:minmax(250px,.65fr) minmax(0,1.35fr) !important;gap:32px !important; }
+    .dashboard-links .links-grid.banking-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+    .dashboard-links .links-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    .widget-grid { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) !important; }
+  }
+  @media (max-width:1050px) {
+    #music-player-shell { padding:24px !important;gap:24px !important; }
+    #music-player-shell .music-artwork { width:min(28vw,260px) !important; }
+    .radio-station-buttons { grid-template-columns:repeat(3,minmax(0,1fr));gap:6px; }
+    .radio-station-choice { padding:9px 8px;gap:5px; }
+    .station-choice-number { display:none; }
+    .widget-grid { grid-template-columns:1fr !important; }
+    .dashboard-links .links-grid { grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
+    .dashboard-links .links-grid.banking-grid { grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
+  }
+  @media (max-width:790px) {
+    .standalone-clock-strip { padding:12px !important; }
+    .standalone-clock-strip .clock-row { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+    .standalone-clock-strip .clock-item .time { font-size:22px !important; }
+    #market-news-bar { margin-bottom:12px !important;padding-inline:12px !important; }
+    #music-player-shell {
+      width:calc(100% - 24px) !important;margin:0 12px 12px !important;
+      grid-template-columns:1fr !important;gap:18px !important;padding:22px 18px !important;
+    }
+    #music-player-shell .music-artwork { width:min(66vw,270px) !important; }
+    #music-player-shell #radioName { font-size:34px !important; }
+    #music-player-shell .desktop-radio-console { align-items:center !important; }
+    #music-player-shell .music-track-info { align-items:center !important;text-align:center !important; }
+    #music-player-shell #radioName, #music-player-shell #radioSubtitle { text-align:center !important; }
+    #music-player-shell .music-controls { justify-content:center !important; }
+    #music-player-shell .music-station-hint { text-align:center !important; }
+    .app { padding:0 12px 24px !important; }
+    .widget-grid { gap:12px !important; }
+    .widget-grid .card, .widget-grid .compact-card, .widget-grid .ultra-compact { padding:17px !important; }
+    .widget-grid .weather-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    .dashboard-links .links-grid.banking-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  }
+  @media (max-width:490px) {
+    .standalone-clock-strip .clock-row { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    .radio-station-buttons { grid-template-columns:1fr !important; }
+    .station-choice-number { display:inline; }
+    .dashboard-links .links-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    .dashboard-links .links-grid.utility-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    .dashboard-links .links-grid.banking-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    .widget-grid .weather-grid { grid-template-columns:1fr !important; }
+    .dashboard-tip .grid.three { grid-template-columns:1fr !important; }
+    .dashboard-tip .segmented { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #music-player-shell .music-artwork-aurora, #music-player-shell .music-artwork.is-playing, #music-player-shell .music-orbit { animation:none !important; }
+  }
+</style>
+
+<style id="desktop-viewport-auto-fit-v2">
+/* Fully responsive desktop viewport: all four widgets remain on screen.
+   On physically small viewports we prioritize readable controls and page scrolling. */
+:root { --screen-pad: clamp(10px,1.15vw,22px); }
+@media (min-width: 940px) {
+  html, body { height:100%; min-height:0 !important; }
+  html { overflow:hidden !important; }
+  body {
+    display:grid !important;
+    grid-template-rows: auto auto clamp(178px,29vh,320px) minmax(0,1fr) !important;
+    height:100vh !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    align-items:stretch !important;
+  }
+  body > script, body > style { display:none !important; }
+  .standalone-clock-strip {
+    height:auto !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:7px var(--screen-pad) 9px !important;
+  }
+  .standalone-clock-heading {
+    margin-bottom:6px !important;
+    font-size:9px !important;
+    line-height:1.2 !important;
+  }
+  .standalone-clock-strip .clock-row { gap:8px !important; }
+  .standalone-clock-strip .clock-item {
+    min-height:0 !important;
+    padding:8px 6px !important;
+    border-radius:11px !important;
+  }
+  .standalone-clock-strip .clock-item .label {
+    font-size: clamp(9px,.65vw,11px) !important;
+    line-height:1.1 !important;
+  }
+  .standalone-clock-strip .clock-item .time {
+    font-size:clamp(17px,1.55vw,26px) !important;
+    line-height:1.04 !important;
+    margin-top:4px !important;
+  }
+  .standalone-clock-strip .clock-item .date {
+    font-size:9px !important;
+    margin-top:3px !important;
+    line-height:1.1 !important;
+  }
+  #market-news-bar {
+    min-height:40px !important;
+    height:40px !important;
+    margin:0 !important;
+    padding:5px var(--screen-pad) !important;
+  }
+  #music-player-shell {
+    width:calc(100% - 2 * var(--screen-pad)) !important;
+    height:calc(100% - 16px) !important;
+    max-height:none !important;
+    min-height:0 !important;
+    margin:8px var(--screen-pad) !important;
+    padding:clamp(10px,1.5vh,20px) clamp(16px,2vw,36px) !important;
+    display:grid !important;
+    grid-template-columns: minmax(132px, .28fr) minmax(0,1fr) !important;
+    column-gap:clamp(16px,2.8vw,48px) !important;
+    align-items:center !important;
+  }
+  #music-player-shell .desktop-radio-art {
+    height:100% !important;
+    min-height:0 !important;
+    justify-content:center !important;
+  }
+  #music-player-shell .music-artwork {
+    width:min(18vw,22vh,224px) !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    margin:0 auto !important;
+    border-radius:20px !important;
+  }
+  #music-player-shell .music-artwork-mark { font-size:clamp(27px,2.3vw,44px) !important; }
+  #music-player-shell .radio-art-footer {
+    margin-top:8px !important;
+    font-size:clamp(7px,.65vw,10px) !important;
+    letter-spacing:.09em !important;
+    gap:5px !important;
+  }
+  #music-player-shell .radio-frequency-wave { font-size:14px !important; }
+  #music-player-shell .desktop-radio-console {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) minmax(300px, .93fr) !important;
+    grid-template-rows: minmax(22px,.35fr) minmax(64px,1fr) minmax(58px,.8fr) !important;
+    align-items:center !important;
+    align-content:center !important;
+    column-gap:clamp(18px,3vw,48px) !important;
+    row-gap:0 !important;
+    width:100% !important;
+    max-width:none !important;
+    height:100% !important;
+    min-height:0 !important;
+  }
+  #music-player-shell .music-player-topline {
+    grid-column:1;grid-row:1;
+    margin:0 !important;
+  }
+  #music-player-shell .music-player-eyebrow { font-size:9px !important; letter-spacing:.16em !important; }
+  #music-player-shell .music-player-live { font-size:9px !important; margin-top:2px !important; }
+  #music-player-shell .music-track-info {
+    grid-column:1; grid-row:2;
+    margin:0 !important;
+    gap:2px !important;
+    min-width:0;
+  }
+  #music-player-shell #radioName { font-size:clamp(28px,3.2vw,54px) !important; }
+  #music-player-shell #radioSubtitle { font-size:clamp(12px,1.15vw,16px) !important; }
+  #music-player-shell #radioStatus { min-height:0 !important; font-size:10px !important; margin-top:4px !important; }
+  #music-player-shell .music-controls {
+    grid-column:1;grid-row:3;
+    margin:0 !important;
+    display:flex !important;
+    justify-content:flex-start !important;
+    gap:12px !important;
+    align-items:center !important;
+  }
+  #music-player-shell .music-skip {
+    width:clamp(38px,4.5vh,52px) !important;
+    height:clamp(38px,4.5vh,52px) !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    font-size:28px !important;
+  }
+  #music-player-shell #radioPlayBtn {
+    width:clamp(51px,6.7vh,71px) !important;
+    height:clamp(51px,6.7vh,71px) !important;
+    min-width:0 !important;
+    min-height:0 !important;
+  }
+  #music-player-shell #radioPlayIcon { font-size:clamp(20px,3vh,27px) !important; }
+  #music-player-shell .radio-station-directory {
+    grid-column:2; grid-row:2;
+    align-self:center !important;
+    margin:0 !important;
+    width:100%;min-width:0;
+  }
+  #music-player-shell .station-directory-heading { margin-bottom:8px !important; font-size:9px !important; }
+  #music-player-shell .radio-station-buttons { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:7px !important; }
+  #music-player-shell .radio-station-choice {
+    padding:9px 8px !important;
+    min-height:47px !important;
+    gap:5px !important;
+    border-radius:10px !important;
+  }
+  #music-player-shell .station-choice-main strong { font-size:clamp(10px,.9vw,12px) !important; }
+  #music-player-shell .station-choice-main small { font-size:9px !important; }
+  #music-player-shell .music-station-hint {
+    grid-column:2; grid-row:3;
+    align-self:center !important;
+    margin:0 !important;
+    color:#8095b0 !important;
+    font-size:10px !important;
+  }
+  .app {
+    width:100% !important;
+    height:100% !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    padding: 0 var(--screen-pad) clamp(9px,1.1vh,16px) !important;
+    margin:0 !important;
+  }
+  .widget-grid {
+    display:grid !important;
+    grid-template-columns:minmax(0,1.5fr) minmax(0,1.17fr) minmax(0,1.16fr) minmax(0,.83fr) !important;
+    grid-template-rows:minmax(0,1fr) !important;
+    gap:clamp(8px,.9vw,15px) !important;
+    height:100% !important;
+    min-height:0 !important;
+    margin:0 !important;
+    align-items:stretch !important;
+  }
+  .widget-grid>.card, .widget-grid>.compact-card, .widget-grid>.ultra-compact {
+    display:flex !important;
+    flex-direction:column !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    height:100% !important;
+    max-height:100% !important;
+    grid-column:auto !important;
+    grid-row:1 !important;
+    padding:clamp(10px,1.1vw,20px) !important;
+    border-radius:clamp(13px,1.2vw,20px) !important;
+    overflow:hidden !important;
+  }
+  .widget-grid .widget-header {
+    flex:0 0 auto !important;
+    padding:0 0 9px !important;
+    margin-bottom:10px !important;
+  }
+  .widget-grid .widget-header h2 {font-size:clamp(13px,1.24vw,19px) !important;}
+  .widget-grid .widget-header h2::before {
+    width:clamp(23px,2.45vw,32px) !important;
+    height:clamp(23px,2.45vw,32px) !important;
+    margin-right:8px !important;
+    font-size:clamp(12px,1.2vw,16px) !important;
+    border-radius:8px !important;
+  }
+  .widget-grid>.card .widget-body {
+    flex:1 1 auto !important;
+    display:block !important;
+    min-height:0 !important;
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+    padding-right:2px !important;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(112,150,189,.43) transparent;
+  }
+  .widget-grid .weather-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important; }
+  .widget-grid .weather-card {
+    min-height:0 !important;
+    padding:clamp(10px,.9vw,15px) !important;
+    border-radius:12px !important;
+  }
+  .widget-grid .weather-card [data-role="city"] { font-size:11px !important; }
+  .widget-grid .weather-card [data-role="current-temp"] {
+    font-size:clamp(24px,2vw,37px) !important;
+    margin:3px 0 7px !important;
+  }
+  .widget-grid .weather-card [data-role="today-line"],
+  .widget-grid .weather-card [data-role="tmrw-line"],
+  .widget-grid .weather-card [data-role="next-line"] {
+    font-size:clamp(10px,.77vw,12px) !important;
+    line-height:1.4 !important;
+    overflow-wrap:anywhere;
+  }
+  .dashboard-links .quick-links-section { gap:clamp(8px,1.2vh,14px) !important; }
+  .dashboard-links .quick-links-group { gap:6px !important; }
+  .dashboard-links .quick-links-heading { font-size:10px !important; }
+  .dashboard-links .links-grid,
+  .dashboard-links .links-grid.utility-grid,
+  .dashboard-links .links-grid.banking-grid { gap:5px !important; }
+  .dashboard-links .links-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .dashboard-links .links-grid.utility-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  .dashboard-links .links-grid.banking-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  .dashboard-links .link-tile {
+    min-height:clamp(31px,4.1vh,43px) !important;
+    padding:5px 4px !important;
+    border-radius:8px !important;
+    font-size:clamp(10px,.77vw,12px) !important;
+    overflow-wrap:anywhere;
+  }
+  .dashboard-tip .widget-body {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:clamp(5px,.85vh,10px) 8px !important;
+    align-content:start;
+  }
+  .dashboard-tip .field { margin:0 !important;min-width:0; }
+  .dashboard-tip .field:nth-of-type(3),
+  .dashboard-tip .field:nth-of-type(4),
+  .dashboard-tip .grid.three,
+  .dashboard-tip .button-row {grid-column:1/-1 !important;}
+  .widget-grid label,.widget-grid .compact-card label,.widget-grid .ultra-compact label {
+    font-size:clamp(10px,.79vw,12px) !important;
+    margin-bottom:4px !important;
+  }
+  .dashboard-tip .segmented { gap:4px !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;margin-top:3px !important; }
+  .dashboard-tip .segmented button {
+    padding:5px 2px !important;
+    min-height:30px !important;
+    font-size:11px !important;
+    border-radius:8px !important;
+  }
+  .widget-grid input, .widget-grid textarea {
+    min-height:clamp(32px,4.1vh,43px) !important;
+    height:auto !important;
+    padding:6px 9px !important;
+    border-radius:8px !important;
+    font-size:clamp(11px,.9vw,14px) !important;
+  }
+  .dashboard-tip .grid.three { gap:5px !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  .dashboard-tip .result {min-height:0 !important;padding:7px 5px !important;border-radius:9px !important;margin:0 !important;}
+  .dashboard-tip .result .title {font-size:9px !important;line-height:1.25 !important;min-height:22px;}
+  .dashboard-tip .result .value {font-size:clamp(12px,1vw,17px) !important;white-space:nowrap;}
+  .dashboard-tip .button-row {margin:0 !important;grid-template-columns:1fr !important;}
+  .dashboard-tip #resetTip {min-height:31px !important;padding:5px !important;font-size:11px !important;}
+  .dashboard-notes .field {margin:0 0 7px !important;}
+  .dashboard-notes textarea {
+    width:100% !important;
+    min-height:clamp(100px,17vh,210px) !important;
+    height:clamp(100px,17vh,210px) !important;
+    padding:10px !important;
+    resize:vertical;
+  }
+  .dashboard-notes .button-row {gap:6px !important;margin-top:4px !important;}
+  .dashboard-notes .button {min-height:35px !important;padding:6px 4px !important;font-size:clamp(10px,.8vw,12px) !important;}
+  .dashboard-notes .notice {font-size:10px !important;line-height:1.4 !important;}
+}
+@media (min-width:940px) and (max-height:760px) {
+  body { grid-template-rows:auto auto clamp(165px,27vh,210px) minmax(0,1fr) !important; }
+  .standalone-clock-strip {padding-block:5px 6px !important;}
+  .standalone-clock-heading {margin-bottom:4px !important;}
+  .standalone-clock-strip .clock-item {padding-block:6px !important;}
+  #market-news-bar {height:36px !important;min-height:36px !important;padding-block:3px !important;}
+  #music-player-shell {height:calc(100% - 12px) !important;margin-block:6px !important;padding-block:9px !important;}
+  #music-player-shell .music-artwork {width:min(16vw,20vh,180px) !important;}
+  #music-player-shell .radio-art-footer {margin-top:4px !important;}
+  #music-player-shell .music-station-hint {display:none !important;}
+  .widget-grid .widget-header {padding-bottom:7px !important;margin-bottom:7px !important;}
+  .widget-grid>.card, .widget-grid>.compact-card, .widget-grid>.ultra-compact {padding:10px !important;}
+  .dashboard-notes textarea {height:clamp(92px,14vh,135px) !important;min-height:92px !important;}
+  .dashboard-tip .widget-body {gap:5px 7px !important;}
+}
+@media (min-width:940px) and (max-width:1150px) {
+  #music-player-shell { grid-template-columns:minmax(105px,.22fr) minmax(0,1fr) !important;column-gap:12px !important; }
+  #music-player-shell .desktop-radio-console {grid-template-columns:minmax(0,1fr) minmax(265px,1fr) !important;column-gap:12px !important;}
+  #music-player-shell .radio-art-footer {font-size:7px !important;white-space:normal;}
+  .widget-grid {grid-template-columns:minmax(0,1.38fr) minmax(0,1.17fr) minmax(0,1.03fr) minmax(0,.79fr) !important;gap:8px !important;}
+  .widget-grid .weather-card {padding:8px !important;}
+  .dashboard-links .links-grid.banking-grid {grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+  .dashboard-tip .result .title {font-size:8px !important;}
+}
+/* Compact laptops, tablet-sized browsers: prioritize legibility over tiny unreadable controls. */
+@media (max-width:939px) {
+  html,body {height:auto !important;min-height:100% !important;overflow-x:hidden !important;overflow-y:auto !important;}
+  .app {height:auto !important;min-height:0 !important;}
+  #music-player-shell {min-height:0 !important;height:auto !important;}
+  .widget-grid {display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px !important;}
+  .widget-grid>.card {height:auto !important;min-height:0 !important;grid-column:auto !important;}
+  .widget-grid .weather-card {min-height:0 !important;}
+  .dashboard-tip .widget-body {display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;}
+  .dashboard-tip .field:nth-of-type(3),.dashboard-tip .field:nth-of-type(4),.dashboard-tip .grid.three,.dashboard-tip .button-row {grid-column:1/-1 !important;}
+  .dashboard-notes textarea {min-height:170px !important;}
+}
+@media (max-width:630px) {
+  .widget-grid {grid-template-columns:1fr !important;}
+  .widget-grid>.card {grid-row:auto !important;}
+  .dashboard-tip .grid.three {grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+}
+</style>
+
+<style id="desktop-autofit-polish">
+@media (min-width:940px) {
+  /* The tip fields truly use the available columns, rather than stacking. */
+  .widget-grid > .dashboard-tip .widget-body {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    grid-auto-rows:min-content;
+    align-content:start !important;
+  }
+  .widget-grid > .dashboard-tip .field:nth-of-type(3),
+  .widget-grid > .dashboard-tip .field:nth-of-type(4),
+  .widget-grid > .dashboard-tip .grid.three,
+  .widget-grid > .dashboard-tip .button-row {grid-column:1/-1 !important;}
+  .widget-grid .weather-card { min-height:clamp(125px,16.8vh,190px) !important; }
+  .dashboard-links .quick-links-section {gap:clamp(6px,1vh,12px) !important;}
+  .dashboard-links .quick-links-group {gap:5px !important;}
+  .dashboard-links .link-tile {min-height:clamp(28px,4vh,45px) !important;}
+}
+@media (min-width:940px) and (max-width:1150px) {
+  .dashboard-links .link-tile {min-height:29px !important;padding:3px !important;}
+}
+</style>
+
+<style id="desktop-compact-radio-v3">
+/* Smaller radio focus, no list of station choices. Keep the player fully functional. */
+#music-player-shell .radio-station-directory,
+#music-player-shell .music-station-hint { display:none !important; }
+
+@media (min-width:940px) {
+  body {
+    /* Allocate more of the window to weather, shortcuts, calculator and notes. */
+    grid-template-rows:auto auto clamp(156px,23vh,248px) minmax(0,1fr) !important;
+  }
+  #music-player-shell {
+    border-radius:20px !important;
+    grid-template-columns:minmax(116px,.22fr) minmax(0,1fr) !important;
+    column-gap:clamp(20px,3vw,48px) !important;
+    padding:clamp(9px,1.4vh,17px) clamp(20px,2.8vw,46px) !important;
+  }
+  #music-player-shell .music-artwork {
+    width:min(14vw,18vh,181px) !important;
+    border-radius:19px !important;
+  }
+  #music-player-shell .music-artwork-mark {font-size:clamp(24px,2vw,37px) !important;}
+  #music-player-shell .radio-art-footer { margin-top:5px !important; font-size:clamp(7px,.6vw,9px) !important; }
+  #music-player-shell .desktop-radio-console {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) max-content !important;
+    grid-template-rows:auto auto !important;
+    align-items:center !important;
+    align-content:center !important;
+    column-gap:clamp(16px,3.6vw,72px) !important;
+    row-gap:clamp(5px,1.2vh,12px) !important;
+  }
+  #music-player-shell .music-player-topline { grid-column:1;grid-row:1; align-self:end !important; }
+  #music-player-shell .music-track-info { grid-column:1;grid-row:2; align-self:start !important; }
+  #music-player-shell #radioName {font-size:clamp(28px,3vw,48px) !important;}
+  #music-player-shell .music-controls {
+    grid-column:2 !important;grid-row:1 / 3 !important;
+    align-self:center !important;justify-self:center !important;
+    margin:0 !important; gap:clamp(8px,1.1vw,15px) !important;
+  }
+  #music-player-shell .music-skip {width:clamp(40px,4.7vh,53px) !important;height:clamp(40px,4.7vh,53px) !important;}
+  #music-player-shell #radioPlayBtn {width:clamp(54px,7vh,72px) !important;height:clamp(54px,7vh,72px) !important;}
+}
+@media (min-width:940px) and (max-height:760px) {
+  body { grid-template-rows:auto auto clamp(145px,22vh,174px) minmax(0,1fr) !important; }
+  #music-player-shell .music-artwork {width:min(12vw,16vh,134px) !important;}
+  #music-player-shell .radio-art-footer {margin-top:3px !important;}
+}
+@media (min-width:940px) and (max-width:1150px) {
+  #music-player-shell .desktop-radio-console {
+    grid-template-columns:minmax(0,1fr) max-content !important;
+    column-gap:12px !important;
+  }
+  #music-player-shell { grid-template-columns:minmax(105px,.18fr) minmax(0,1fr) !important;column-gap:16px !important; }
+  #music-player-shell #radioName {font-size:clamp(27px,2.8vw,35px) !important;}
+}
+@media (min-width:701px) and (max-width:939px) {
+  #music-player-shell { min-height:0 !important;grid-template-columns:155px minmax(0,1fr) !important;gap:20px !important;padding:18px 24px !important; }
+  #music-player-shell .music-artwork { width:135px !important; }
+  #music-player-shell .desktop-radio-console { justify-content:center !important; }
+  #music-player-shell .music-controls {margin:8px 0 0 !important;}
+  #music-player-shell #radioName {font-size:32px !important;}
+}
+@media (max-width:700px) {
+  #music-player-shell {min-height:0 !important;padding:16px !important;gap:12px !important;}
+  #music-player-shell .music-artwork { width:min(40vw,160px) !important; }
+  #music-player-shell .radio-art-footer { margin-top:8px !important; }
+  #music-player-shell .desktop-radio-console { gap:8px !important; }
+  #music-player-shell #radioName { font-size:clamp(25px,6vw,33px) !important; }
+  #music-player-shell .music-controls { margin:10px 0 4px !important; }
+}
+</style>
+<style id="half-screen-ticker-overlap-fix">
+/* Half-screen news/radio overlap fix.
+   The viewport dashboard reserves a 36-40px ticker row above 940px.
+   Match the ticker's responsive stacking breakpoint to that layout so
+   it never becomes two rows while the reserved height remains one row. */
+@media (min-width: 940px) {
+  #market-news-bar {
+    display: grid !important;
+    grid-template-columns: max-content minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: center !important;
+    column-gap: 0 !important;
+    row-gap: 0 !important;
+  }
+  #market-news-bar .mn-stock-section {
+    width: max-content !important;
+    max-width: 100% !important;
+    padding-right: 10px !important;
+    border-right: 1px solid rgba(255,255,255,.12) !important;
+    border-bottom: 0 !important;
+  }
+  #market-news-bar .mn-news-section {
+    min-width: 0 !important;
+    padding: 0 0 0 11px !important;
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+    align-self: center !important;
+  }
+  #market-news-bar .mn-news-window {
+    min-width: 0 !important;
+  }
+}
+</style>
 </head>
 <body>
-<!-- iPhone-style primary music player -->
-<section aria-label="Live radio player" class="music-player-shell" id="music-player-shell">
-<div class="music-player-topline">
-<div>
-<div class="music-player-eyebrow">NOW PLAYING</div>
-<div class="music-player-live"><span aria-hidden="true" class="live-dot"></span> LIVE RADIO</div>
-</div>
+<section class="standalone-clock-strip" id="clock-bar" aria-label="World Clock">
+  <div class="standalone-clock-heading"><span class="clock-heading-dot"></span> WORLD CLOCKS <span class="clock-heading-detail">LIVE TIME ZONES</span></div>
+  <div class="clock-row" id="clock-row">
+    <div class="clock-item"><div class="label">Hawai‘i (HST)</div><div class="time">--:--</div><div class="date">--/--</div></div>
+    <div class="clock-item"><div class="label">Pacific (PT)</div><div class="time">--:--</div><div class="date">--/--</div></div>
+    <div class="clock-item"><div class="label">Mountain (MT)</div><div class="time">--:--</div><div class="date">--/--</div></div>
+    <div class="clock-item"><div class="label">Central (CT)</div><div class="time">--:--</div><div class="date">--/--</div></div>
+    <div class="clock-item"><div class="label">Eastern (ET)</div><div class="time">--:--</div><div class="date">--/--</div></div>
+    <div class="clock-item"><div class="label">Zulu (UTC)</div><div class="time">--:--</div><div class="date">--/--</div></div>
+  </div>
+</section>
 
-</div>
-<div aria-hidden="true" class="music-artwork">
+
+<!-- Market quote selector and automatically refreshed news headlines -->
+<section id="market-news-bar" aria-label="Stock ticker and current news">
+  <div class="mn-stock-section">
+        <label for="stockCompanySelect" style="position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">Choose a company</label>
+    <select id="stockCompanySelect" aria-label="Select company stock">
+      <option value="AAPL">AAPL</option>
+      <option value="DAL">DAL</option>
+      <option value="DIS">DIS</option>
+      <option value="LUV" selected>LUV</option>
+      <option value="MGM">MGM</option>
+      <option value="SPCX">SPCX</option>
+    </select>
+    <div class="mn-quote-wrap" title="Price from Yahoo Finance (may be delayed)">
+      <span id="marketQuote" class="mn-price is-loading" role="status" aria-live="polite" aria-atomic="true">
+        <span id="marketPrice">Loading…</span>
+        <span id="marketDirection" class="mn-direction" aria-label=""></span>
+      </span>
+    </div>
+    <span id="marketSessionStatus" class="mn-market-status" title="Regular US stock exchange hours, Eastern Time">Checking…</span>
+  </div>
+  <div class="mn-news-section">
+    <div class="mn-news-labels">
+      <span class="mn-eyebrow">● NEW MEXICO NEWS</span>
+      <span class="mn-news-status" id="marketNewsStatus">Updates every 15 min</span>
+    </div>
+    <div class="mn-news-window" aria-label="Latest New Mexico news, hover or focus to pause" role="region">
+      <div class="mn-news-track" id="marketNewsTrack">
+        <span class="mn-headlines-message">Fetching New Mexico headlines…</span>
+      </div>
+    </div>
+    <div class="mn-news-buttons">
+      <button class="mn-news-button" type="button" id="marketNewsRestart" aria-label="Restart news scroll from the first article" title="Restart headlines from the beginning">↤</button>
+      <button class="mn-news-button" type="button" id="marketNewsRefresh" aria-label="Refresh news headlines now" title="Refresh headlines now">⟳</button>
+    </div>
+  </div>
+</section>
+
+<!-- Desktop-first hero radio player -->
+<section aria-label="Live radio player" class="music-player-shell" id="music-player-shell">
+  <div class="desktop-radio-art" aria-hidden="true">
+    <div class="radio-art-ambient"></div>
+    <div aria-hidden="true" class="music-artwork">
 <div class="music-artwork-aurora"></div>
 <div class="music-orbit orbit-one"></div>
 <div class="music-orbit orbit-two"></div>
@@ -3196,12 +4396,21 @@ input:focus, select:focus, textarea:focus {
   <span class="music-visualizer-bar"></span>
 </div>
 </div>
-<div class="music-track-info" id="radio-info">
+    <div class="radio-art-footer"><span class="radio-frequency-wave">⌁</span> THE SOUND OF THE ISLANDS <span class="radio-frequency-wave">⌁</span></div>
+  </div>
+  <div class="desktop-radio-console">
+    <div class="music-player-topline">
+<div>
+<div class="music-player-eyebrow">NOW PLAYING</div>
+<div class="music-player-live"><span aria-hidden="true" class="live-dot"></span> LIVE RADIO</div>
+</div>
+    </div>
+    <div class="music-track-info" id="radio-info">
 <span id="radioName">Island 98.9</span>
 <span id="radioSubtitle">Reggae · Hawai‘i · Live</span>
-<span aria-live="polite" class="music-radio-status" id="radioStatus" role="status">Tap Play to start live radio</span>
+<span aria-live="polite" class="music-radio-status" id="radioStatus" role="status">Press Play to start live radio</span>
 </div>
-<div aria-label="Radio controls" class="music-controls">
+    <div aria-label="Radio controls" class="music-controls">
 <button aria-label="Previous station" class="music-skip" id="radioPrevBtn" type="button" onclick="window.radioShift(-1); return false;">‹</button>
 <button aria-label="Play live radio" class="music-play" id="radioPlayBtn" type="button" onclick="window.radioToggle(); return false;">
 <span aria-hidden="true" id="radioPlayIcon">▶</span>
@@ -3209,48 +4418,39 @@ input:focus, select:focus, textarea:focus {
 </button>
 <button aria-label="Next station" class="music-skip" id="radioNextBtn" type="button" onclick="window.radioShift(1); return false;">›</button>
 </div>
-<div class="music-station-hint">Use ‹ and › to change stations</div>
-<audio aria-hidden="true" id="radioAudio" playsinline="" preload="none" style="display:none;" webkit-playsinline=""></audio></section>
-
-<section class="standalone-clock-strip" id="clock-bar" aria-label="World Clock">
-  <div class="standalone-clock-heading">World Clock</div>
-  <div class="clock-row" id="clock-row">
-    <div class="clock-item"><div class="label">Hawai‘i (HST)</div><div class="time">--:--</div><div class="date">--/--</div></div>
-    <div class="clock-item"><div class="label">Pacific (PT)</div><div class="time">--:--</div><div class="date">--/--</div></div>
-    <div class="clock-item"><div class="label">Mountain (MT)</div><div class="time">--:--</div><div class="date">--/--</div></div>
-    <div class="clock-item"><div class="label">Central (CT)</div><div class="time">--:--</div><div class="date">--/--</div></div>
-    <div class="clock-item"><div class="label">Eastern (ET)</div><div class="time">--:--</div><div class="date">--/--</div></div>
-    <div class="clock-item"><div class="label">Zulu (UTC)</div><div class="time">--:--</div><div class="date">--/--</div></div>
   </div>
+  <audio aria-hidden="true" id="radioAudio" playsinline="" preload="none" style="display:none;" webkit-playsinline=""></audio>
 </section>
+
 <div class="app">
-<main class="widget-grid">
-<div class="stack"><details class="card widget-card"><summary class="widget-header"><h2>Weather</h2><span aria-hidden="true" class="native-details-action"></span></summary><div class="widget-body"><div class="grid two weather-grid">
+<main class="widget-grid" aria-label="Desktop dashboard widgets">
+  <section class="dashboard-weather card widget-card always-expanded"><header class="widget-header"><h2>Weather</h2></header><div class="widget-body"><div class="grid two weather-grid">
 <div class="stat weather-card" data-city="Albuquerque, NM" data-lat="35.0844" data-lon="-106.6504" data-timezone="America/Denver">
 <div class="stat-label" data-role="city" style=";color:#38bdf8;font-weight:700;;color:#94a3b8;font-weight:600;;color:#a1a1aa;font-weight:600;;color:#a1a1aa;font-weight:600;">Albuquerque, NM</div>
-<div class="stat-value" data-role="current-temp" style=";color:#f59e0b;font-weight:600;;color:#d1d5db;;color:#e4e4e7;;color:#e5e7eb;">69°F</div>
-<div class="small" data-role="today-line" style=";color:#22c55e;;color:#86efac;;color:#93c5fd;;color:#93c5fd;;font-size:11px;white-space:nowrap;">Today: Clear • 90° / 52°</div>
-<div data-role="tmrw-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;font-size:11px;white-space:nowrap;">Tmrw: Sunny • 87° / 53°</div><div data-role="next-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;color:#86efac;;font-size:11px;white-space:nowrap;">Next: Sunny • 87° / 53°</div>
+<div class="stat-value" data-role="current-temp" style=";color:#f59e0b;font-weight:600;;color:#d1d5db;;color:#e4e4e7;;color:#e5e7eb;">--°F</div>
+<div class="small" data-role="today-line" style=";color:#22c55e;;color:#86efac;;color:#93c5fd;;color:#93c5fd;;font-size:11px;white-space:nowrap;">Updating forecast…</div>
+<div data-role="tmrw-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;font-size:11px;white-space:nowrap;">Tomorrow: Updating…</div><div data-role="next-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;color:#86efac;;font-size:11px;white-space:nowrap;">Next day: Updating…</div>
 </div>
 <div class="stat weather-card" data-city="Las Vegas, NV" data-lat="36.1699" data-lon="-115.1398" data-timezone="America/Los_Angeles">
 <div class="stat-label" data-role="city" style=";color:#38bdf8;font-weight:700;;color:#94a3b8;font-weight:600;;color:#a1a1aa;font-weight:600;;color:#a1a1aa;font-weight:600;">Las Vegas, NV</div>
-<div class="stat-value" data-role="current-temp" style=";color:#f59e0b;font-weight:600;;color:#d1d5db;;color:#e4e4e7;;color:#e5e7eb;">81°F</div>
-<div class="small" data-role="today-line" style=";color:#22c55e;;color:#86efac;;color:#93c5fd;;color:#93c5fd;;font-size:11px;white-space:nowrap;">Today: Clear • 96° / 70°</div>
-<div data-role="tmrw-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;font-size:11px;white-space:nowrap;">Tmrw: Sunny • 96° / 69°</div><div data-role="next-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;color:#86efac;;font-size:11px;white-space:nowrap;">Next: Sunny • 96° / 69°</div>
+<div class="stat-value" data-role="current-temp" style=";color:#f59e0b;font-weight:600;;color:#d1d5db;;color:#e4e4e7;;color:#e5e7eb;">--°F</div>
+<div class="small" data-role="today-line" style=";color:#22c55e;;color:#86efac;;color:#93c5fd;;color:#93c5fd;;font-size:11px;white-space:nowrap;">Updating forecast…</div>
+<div data-role="tmrw-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;font-size:11px;white-space:nowrap;">Tomorrow: Updating…</div><div data-role="next-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;color:#86efac;;font-size:11px;white-space:nowrap;">Next day: Updating…</div>
 </div>
 <div class="stat weather-card" data-city="Dallas, TX" data-lat="32.7767" data-lon="-96.797" data-timezone="America/Chicago">
 <div class="stat-label" data-role="city" style=";color:#38bdf8;font-weight:700;;color:#94a3b8;font-weight:600;;color:#a1a1aa;font-weight:600;;color:#a1a1aa;font-weight:600;">Dallas, TX</div>
-<div class="stat-value" data-role="current-temp" style=";color:#f59e0b;font-weight:600;;color:#d1d5db;;color:#e4e4e7;;color:#e5e7eb;">69°F</div>
-<div class="small" data-role="today-line" style=";color:#22c55e;;color:#86efac;;color:#93c5fd;;color:#93c5fd;;font-size:11px;white-space:nowrap;">Today: Clear • 85° / 61°</div>
-<div data-role="tmrw-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;font-size:11px;white-space:nowrap;">Tmrw: Sunny • 92° / 64°</div><div data-role="next-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;color:#86efac;;font-size:11px;white-space:nowrap;">Next: Sunny • 92° / 64°</div>
+<div class="stat-value" data-role="current-temp" style=";color:#f59e0b;font-weight:600;;color:#d1d5db;;color:#e4e4e7;;color:#e5e7eb;">--°F</div>
+<div class="small" data-role="today-line" style=";color:#22c55e;;color:#86efac;;color:#93c5fd;;color:#93c5fd;;font-size:11px;white-space:nowrap;">Updating forecast…</div>
+<div data-role="tmrw-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;font-size:11px;white-space:nowrap;">Tomorrow: Updating…</div><div data-role="next-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;color:#86efac;;font-size:11px;white-space:nowrap;">Next day: Updating…</div>
 </div>
 <div class="stat weather-card" data-city="Kona, HI" data-lat="19.639994" data-lon="-155.996933" data-timezone="Pacific/Honolulu">
 <div class="stat-label" data-role="city" style=";color:#38bdf8;font-weight:700;;color:#94a3b8;font-weight:600;;color:#a1a1aa;font-weight:600;;color:#a1a1aa;font-weight:600;">Kona, HI</div>
-<div class="stat-value" data-role="current-temp" style=";color:#f59e0b;font-weight:600;;color:#d1d5db;;color:#e4e4e7;;color:#e5e7eb;">73°F</div>
-<div class="small" data-role="today-line" style=";color:#22c55e;;color:#86efac;;color:#93c5fd;;color:#93c5fd;;font-size:11px;white-space:nowrap;">Today: Showers • 75° / 71°</div>
-<div data-role="tmrw-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;font-size:11px;white-space:nowrap;">Tmrw: Mostly Cloudy • 78° / 74°</div><div data-role="next-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;color:#86efac;;font-size:11px;white-space:nowrap;">Next: Mostly Cloudy • 78° / 74°</div></div>
+<div class="stat-value" data-role="current-temp" style=";color:#f59e0b;font-weight:600;;color:#d1d5db;;color:#e4e4e7;;color:#e5e7eb;">--°F</div>
+<div class="small" data-role="today-line" style=";color:#22c55e;;color:#86efac;;color:#93c5fd;;color:#93c5fd;;font-size:11px;white-space:nowrap;">Updating forecast…</div>
+<div data-role="tmrw-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;font-size:11px;white-space:nowrap;">Tomorrow: Updating…</div><div data-role="next-line" style=";color:#a78bfa;;color:#c4b5fd;;color:#fbcfe8;;color:#c4b5fd;;color:#86efac;;font-size:11px;white-space:nowrap;">Next day: Updating…</div></div>
 </div>
-</div></details></div><div class="stack"><details class="card compact-card widget-card timer-compact"><summary class="widget-header"><h2>Quick Links</h2><span aria-hidden="true" class="native-details-action"></span></summary><div class="widget-body"><div class="quick-links-section">
+</div></section>
+  <section class="dashboard-links card compact-card widget-card always-expanded timer-compact"><header class="widget-header"><h2>Quick Links</h2></header><div class="widget-body"><div class="quick-links-section">
 <div class="quick-links-group">
 <div class="links-grid">
 <a class="link-tile" href="https://www.southwest.com" rel="noopener noreferrer" target="_blank">Southwest</a>
@@ -3282,7 +4482,8 @@ input:focus, select:focus, textarea:focus {
 <a class="link-tile" href="https://login.cfna.com/oauth2/aus53ctr36CVsNOIf697/v1/authorize?response_type=code&amp;client_id=0oa53cww5rL73XrqI697&amp;scope=openid%20email%20profile&amp;state=cfnanid_v1.cid.3555734f-8a4e-4293-ac8a-a7214984405c._st.b58CUva1OTVGiREpN4eSF-RC6eRUVqRnDZqceHVc92g%3D&amp;redirect_uri=https://www.cfna.com/authorization-code/callback&amp;nonce=BQz4rZRl_YP99fS9i84QOM2oDQBKT9bZKUjLp9IxfsE" rel="noopener noreferrer" target="_blank">Firestone Credit</a>
 </div>
 </div>
-</div></div></details></div><div class="stack"><details class="card ultra-compact compact-card widget-card"><summary class="widget-header"><h2 style=";font-weight:600;">Tip Calculator</h2><span aria-hidden="true" class="native-details-action"></span></summary><div class="widget-body"><div class="field">
+</div></div></section>
+  <section class="dashboard-tip card ultra-compact compact-card widget-card always-expanded"><header class="widget-header"><h2 style=";font-weight:600;">Tip Calculator</h2></header><div class="widget-body"><div class="field">
 <label for="billAmount" style=";font-weight:600;">Bill Amount Pre Tax</label>
 <input id="billAmount" min="0" placeholder="0.00" step="0.01" type="number"/>
 </div><div class="field">
@@ -3314,62 +4515,15 @@ input:focus, select:focus, textarea:focus {
 </div>
 </div><div class="button-row">
 <button class="button" id="resetTip" type="button">Reset</button>
-</div></div></details><details class="card compact-card widget-card timer-compact"><summary class="widget-header"><h2>Quick Notes</h2><span aria-hidden="true" class="native-details-action"></span></summary><div class="widget-body"><div class="field">
+</div></div></section>
+  <section class="dashboard-notes card compact-card widget-card always-expanded timer-compact"><header class="widget-header"><h2>Quick Notes</h2></header><div class="widget-body"><div class="field">
 <label for="quickNotes">Scratchpad</label>
 <textarea id="quickNotes" placeholder="Type notes here..."></textarea>
 </div><div class="button-row">
 <button class="button primary" id="saveNotesBtn" type="button">Save Notes</button>
 <button class="button" id="clearNotesBtn" type="button">Clear</button>
-</div><div class="notice" id="notesStatus">Notes save on this device automatically.</div></div></details><details class="card compact-card widget-card timer-compact">
-<summary class="widget-header">
-<h2>Countdown Timer</h2>
-<span aria-hidden="true" class="native-details-action"></span></summary>
-<div class="widget-body">
-<div class="timer-presets">
-<button data-minutes="5">5m</button>
-<button data-minutes="10">10m</button>
-<button data-minutes="15">15m</button>
-<button data-minutes="30">30m</button>
-</div>
-<div class="field">
-<input id="customTimerMinutes" min="1" placeholder="Custom minutes" type="number"/>
-</div>
-<div class="timer-display" id="timerDisplay">00:00</div>
-<div class="timer-status" id="timerStatus">Ready</div>
-<div class="button-row">
-<button class="button primary" id="startTimerBtn">Start</button>
-<button class="button" id="pauseTimerBtn">Pause</button>
-<button class="button" id="resetTimerBtn">Reset</button>
-</div>
-<div class="button-row">
-<button class="button" id="resumeTimerBtn">Resume</button>
-<button class="button" id="add30Btn">+30s</button>
-<button class="button" id="add1MinBtn">+1m</button>
-</div>
-</div>
-</details><details class="card ultra-compact compact-card widget-card"><summary class="widget-header"><h2>Airport Time Comparison</h2><span aria-hidden="true" class="native-details-action"></span></summary><div class="widget-body"><div class="field">
-<label for="yourAirport">Your Airport</label>
-<select id="yourAirport"><option value="">Select Airport</option></select>
-</div><div class="field">
-<label for="theirAirport">Their Airport</label>
-<select id="theirAirport"><option value="">Select Airport</option></select>
-</div><div class="field">
-<label for="yourTimeInput">Set Your Time (At Your Airport)</label>
-<input id="yourTimeInput" type="datetime-local"/>
-</div><button class="button" id="useCurrentTime" type="button">Use Current Time</button><div class="grid three" style="margin-top:12px;">
-<div class="stat">
-<div class="stat-label">Your Time</div>
-<div class="stat-value" id="yourTimeDisplay">—</div>
-</div>
-<div class="stat">
-<div class="stat-label">Their Time</div>
-<div class="stat-value" id="theirTimeDisplay">—</div>
-</div>
-<div class="stat">
-<div class="stat-label">Offset</div>
-<div class="stat-value" id="offsetDisplay">—</div>
-</div>
-</div></div></details></div></main>
+</div><div class="notice" id="notesStatus">Notes save on this device automatically.</div></div></section>
+</main>
 </div>
 <script style=";font-weight:600;;font-weight:600;;font-weight:600;;color:#38bdf8;font-weight:700;;color:#94a3b8;font-weight:600;;color:#a1a1aa;font-weight:600;;color:#a1a1aa;font-weight:600;">
     const timezones = [
@@ -3472,209 +4626,8 @@ Final Total: ${finalValue.textContent}`;
         }
       });
     }
+    // Airport comparison removed for desktop dashboard.
 
-    window.airports = [
-      ['ALB','Albany, NY','America/New_York'],
-      ['ABQ','Albuquerque, NM','America/Denver'],
-      ['ANC','Anchorage, AK','America/Anchorage'],
-      ['AMA','Amarillo, TX','America/Chicago'],
-      ['ATL','Atlanta, GA','America/New_York'],
-      ['AUS','Austin, TX','America/Chicago'],
-      ['BWI','Baltimore/Washington, MD','America/New_York'],
-      ['BHM','Birmingham, AL','America/Chicago'],
-      ['BOI','Boise, ID','America/Boise'],
-      ['BOS','Boston (Logan), MA','America/New_York'],
-      ['BZN','Bozeman/Yellowstone, MT','America/Denver'],
-      ['BUF','Buffalo/Niagara, NY','America/New_York'],
-      ['BUR','Burbank, CA','America/Los_Angeles'],
-      ['CHS','Charleston, SC','America/New_York'],
-      ['CLT','Charlotte, NC','America/New_York'],
-      ['MDW','Chicago (Midway), IL','America/Chicago'],
-      ['ORD','Chicago (O’Hare), IL','America/Chicago'],
-      ['CVG','Cincinnati, OH','America/New_York'],
-      ['CLE','Cleveland, OH','America/New_York'],
-      ['COS','Colorado Springs, CO','America/Denver'],
-      ['CMH','Columbus, OH','America/New_York'],
-      ['CRP','Corpus Christi, TX','America/Chicago'],
-      ['DAL','Dallas (Love Field), TX','America/Chicago'],
-      ['DEN','Denver, CO','America/Denver'],
-      ['DSM','Des Moines, IA','America/Chicago'],
-      ['VPS','Destin/Fort Walton Beach, FL','America/Chicago'],
-      ['DTW','Detroit, MI','America/New_York'],
-      ['ELP','El Paso, TX','America/Denver'],
-      ['EUG','Eugene, OR','America/Los_Angeles'],
-      ['FLL','Fort Lauderdale, FL','America/New_York'],
-      ['RSW','Fort Myers, FL','America/New_York'],
-      ['FAT','Fresno, CA','America/Los_Angeles'],
-      ['GCM','Grand Cayman, Cayman Islands','America/Cayman'],
-      ['GRR','Grand Rapids, MI','America/New_York'],
-      ['GSP','Greenville/Spartanburg, SC','America/New_York'],
-      ['HDN','Steamboat Springs (Hayden), CO','America/Denver'],
-      ['HRL','Harlingen, TX','America/Chicago'],
-      ['BDL','Hartford, CT','America/New_York'],
-      ['HAV','Havana, Cuba','America/Havana'],
-      ['ITO','Hilo (Island of Hawaiʻi), HI','Pacific/Honolulu'],
-      ['HNL','Honolulu (Oahu), HI','Pacific/Honolulu'],
-      ['HOU','Houston (Hobby), TX','America/Chicago'],
-      ['IND','Indianapolis, IN','America/Indiana/Indianapolis'],
-      ['JAN','Jackson, MS','America/Chicago'],
-      ['JAX','Jacksonville, FL','America/New_York'],
-      ['MCI','Kansas City, MO','America/Chicago'],
-      ['OGG','Kahului (Maui), HI','Pacific/Honolulu'],
-      ['KOA','Kona (Island of Hawaiʻi), HI','Pacific/Honolulu'],
-      ['TYS','Knoxville, TN','America/New_York'],
-      ['LAS','Las Vegas, NV','America/Los_Angeles'],
-      ['LIR','Liberia (Guanacaste), Costa Rica','America/Costa_Rica'],
-      ['LIH','Lihue (Kauai), HI','Pacific/Honolulu'],
-      ['LIT','Little Rock, AR','America/Chicago'],
-      ['LGB','Long Beach, CA','America/Los_Angeles'],
-      ['ISP','Long Island/Islip, NY','America/New_York'],
-      ['LAX','Los Angeles, CA','America/Los_Angeles'],
-      ['SDF','Louisville, KY','America/New_York'],
-      ['LBB','Lubbock, TX','America/Chicago'],
-      ['MHT','Manchester, NH','America/New_York'],
-      ['MEM','Memphis, TN','America/Chicago'],
-      ['MIA','Miami, FL','America/New_York'],
-      ['MAF','Midland/Odessa, TX','America/Chicago'],
-      ['MKE','Milwaukee, WI','America/Chicago'],
-      ['MSP','Minneapolis/St. Paul, MN','America/Chicago'],
-      ['MBJ','Montego Bay, Jamaica','America/Jamaica'],
-      ['MTJ','Montrose (Telluride/Crested Butte), CO','America/Denver'],
-      ['MYR','Myrtle Beach, SC','America/New_York'],
-      ['BNA','Nashville, TN','America/Chicago'],
-      ['NAS','Nassau, Bahamas','America/Nassau'],
-      ['MSY','New Orleans, LA','America/Chicago'],
-      ['LGA','New York (LaGuardia), NY','America/New_York'],
-      ['ORF','Norfolk, VA','America/New_York'],
-      ['OAK','Oakland, CA','America/Los_Angeles'],
-      ['OKC','Oklahoma City, OK','America/Chicago'],
-      ['OMA','Omaha, NE','America/Chicago'],
-      ['ONT','Ontario/LA, CA','America/Los_Angeles'],
-      ['SNA','Orange County/Santa Ana, CA','America/Los_Angeles'],
-      ['MCO','Orlando, FL','America/New_York'],
-      ['PSP','Palm Springs, CA','America/Los_Angeles'],
-      ['ECP','Panama City Beach, FL','America/Chicago'],
-      ['PNS','Pensacola, FL','America/Chicago'],
-      ['PHL','Philadelphia, PA','America/New_York'],
-      ['PHX','Phoenix, AZ','America/Phoenix'],
-      ['PIT','Pittsburgh, PA','America/New_York'],
-      ['PLS','Providenciales, Turks and Caicos','America/Grand_Turk'],
-      ['PVD','Providence, RI','America/New_York'],
-      ['PVR','Puerto Vallarta, Mexico','America/Mexico_City'],
-      ['PUJ','Punta Cana, Dominican Republic','America/Santo_Domingo'],
-      ['RDU','Raleigh/Durham, NC','America/New_York'],
-      ['RNO','Reno/Tahoe, NV','America/Los_Angeles'],
-      ['RIC','Richmond, VA','America/New_York'],
-      ['ROC','Rochester, NY','America/New_York'],
-      ['SMF','Sacramento, CA','America/Los_Angeles'],
-      ['SLC','Salt Lake City, UT','America/Denver'],
-      ['SAT','San Antonio, TX','America/Chicago'],
-      ['SAN','San Diego, CA','America/Los_Angeles'],
-      ['SFO','San Francisco, CA','America/Los_Angeles'],
-      ['SJO','San Jose, Costa Rica','America/Costa_Rica'],
-      ['SJC','San Jose, CA','America/Los_Angeles'],
-      ['SJU','San Juan, Puerto Rico','America/Puerto_Rico'],
-      ['SBA','Santa Barbara, CA','America/Los_Angeles'],
-      ['STS','Santa Rosa, CA','America/Los_Angeles'],
-      ['SRQ','Sarasota/Bradenton, FL','America/New_York'],
-      ['SAV','Savannah/Hilton Head, GA','America/New_York'],
-      ['SEA','Seattle/Tacoma, WA','America/Los_Angeles'],
-      ['GEG','Spokane, WA','America/Los_Angeles'],
-      ['STL','St. Louis, MO','America/Chicago'],
-      ['SXM','St. Maarten, St. Maarten','America/Lower_Princes'],
-      ['STT','St. Thomas, Virgin Islands','America/St_Thomas'],
-      ['TPA','Tampa, FL','America/New_York'],
-      ['TUS','Tucson, AZ','America/Phoenix'],
-      ['TUL','Tulsa, OK','America/Chicago'],
-      ['IAD','Washington (Dulles), DC','America/New_York'],
-      ['DCA','Washington (Reagan National), DC','America/New_York'],
-      ['PBI','West Palm Beach, FL','America/New_York'],
-      ['ICT','Wichita, KS','America/Chicago'],
-      ['AUA','Aruba, Aruba','America/Aruba'],
-      ['BZE','Belize City, Belize','America/Belize'],
-      ['CUN','Cancun, Mexico','America/Cancun'],
-      ['SJD','Los Cabos, Mexico','America/Mazatlan']
-    ];
-    const airports = window.airports;
-
-    const yourAirport = document.getElementById('yourAirport');
-    const theirAirport = document.getElementById('theirAirport');
-    const yourTimeInput = document.getElementById('yourTimeInput');
-    const yourTimeDisplay = document.getElementById('yourTimeDisplay');
-    const theirTimeDisplay = document.getElementById('theirTimeDisplay');
-    const offsetDisplay = document.getElementById('offsetDisplay');
-
-    function populateAirports() {
-      const options = airports.map(([code, city]) => `<option value="${code}">${code} · ${city}</option>`).join('');
-      yourAirport.innerHTML = options;
-      theirAirport.innerHTML = options;
-      yourAirport.value = 'ABQ';
-      theirAirport.value = '';
-    }
-
-    function getAirport(code) {
-      return airports.find(([airportCode]) => airportCode === code);
-    }
-
-    function zonedOffsetHours(date, zone) {
-      const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: zone,
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', second: '2-digit',
-        hourCycle: 'h23'
-      }).formatToParts(date).reduce((acc, part) => {
-        if (part.type !== 'literal') acc[part.type] = part.value;
-        return acc;
-      }, {});
-      const asUTC = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
-      return (asUTC - date.getTime()) / 36e5;
-    }
-
-    function formatInZone(date, zone) {
-      return new Intl.DateTimeFormat('en-US', {
-        timeZone: zone,
-        month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true
-      }).format(date);
-    }
-
-    function parseNaiveLocalInput(inputValue, zone) {
-      if (!inputValue) return new Date();
-      const [datePart, timePart] = inputValue.split('T');
-      const [year, month, day] = datePart.split('-').map(Number);
-      const [hour, minute] = timePart.split(':').map(Number);
-      const approxUTC = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
-      const offset = zonedOffsetHours(approxUTC, zone);
-      return new Date(Date.UTC(year, month - 1, day, hour - offset, minute, 0));
-    }
-
-    function updateTimeComparison() {
-      const yourData = getAirport(yourAirport.value);
-      const theirData = getAirport(theirAirport.value);
-      if (!yourData || !theirData) return;
-
-      const selectedDate = parseNaiveLocalInput(yourTimeInput.value, yourData[2]);
-      const yourOffset = zonedOffsetHours(selectedDate, yourData[2]);
-      const theirOffset = zonedOffsetHours(selectedDate, theirData[2]);
-      const diff = theirOffset - yourOffset;
-      const aheadBehind = diff === 0 ? 'Same time' : `${Math.abs(diff)} hr ${diff > 0 ? 'ahead' : 'behind'}`;
-
-      yourTimeDisplay.innerHTML = formatInZone(selectedDate, yourData[2]);
-      theirTimeDisplay.innerHTML = formatInZone(selectedDate, theirData[2]);
-      offsetDisplay.innerHTML = aheadBehind;
-    }
-
-    function setCurrentTimeForYourAirport() {
-      const now = new Date();
-      const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-      yourTimeInput.value = local.toISOString().slice(0, 16);
-      updateTimeComparison();
-    }
-
-    [yourAirport, theirAirport, yourTimeInput].forEach(el => el.addEventListener('change', updateTimeComparison));
-    document.getElementById('useCurrentTime').addEventListener('click', setCurrentTimeForYourAirport);
-
-    populateAirports();
-    setCurrentTimeForYourAirport();
     calculateTip();
 
 
@@ -4399,9 +5352,7 @@ document.addEventListener('DOMContentLoaded', function () {
     'Weather': '☼',
     'Quick Links': '↗',
     'Tip Calculator': '%',
-    'Quick Notes': '✎',
-    'Countdown Timer': '◷',
-    'Airport Time Comparison': '⌁'
+    'Quick Notes': '✎'
   };
   document.querySelectorAll('.widget-header h2').forEach(function (heading) {
     const label = heading.textContent.trim();
@@ -4491,6 +5442,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var n=el('radioName'), sub=el('radioSubtitle');
     if(n) n.textContent=st.name;
     if(sub) sub.textContent=st.subtitle;
+    document.querySelectorAll('.radio-station-choice').forEach(function(btn){
+      var isSelected=Number(btn.getAttribute('data-station-index'))===index;
+      btn.classList.toggle('is-active',isSelected);
+      btn.setAttribute('aria-pressed',isSelected?'true':'false');
+    });
   }
 
   function remember(){
@@ -4627,9 +5583,19 @@ document.addEventListener('DOMContentLoaded', function () {
       playCurrent('start');
     } else {
       wantsPlay=false;
-      status('Tap Play to start live radio');
+      status('Press Play to start live radio');
     }
   };
+
+  window.radioSelect=function(nextIndex){
+    var next=Number(nextIndex);
+    if(!Number.isInteger(next)||next<0||next>=stations.length) return;
+    if(next===index) return;
+    window.radioShift(next-index);
+  };
+  document.querySelectorAll('.radio-station-choice').forEach(function(btn){
+    btn.addEventListener('click',function(){ window.radioSelect(btn.getAttribute('data-station-index')); });
+  });
 
   function applyStationVolume(){
     var a=audio();
@@ -4658,7 +5624,7 @@ document.addEventListener('DOMContentLoaded', function () {
     show();
     ui(false);
     applyStationVolume();
-    status('Tap Play to start live radio');
+    status('Press Play to start live radio');
 
     a.preload='none';
     a.setAttribute('playsinline','');
@@ -4741,6 +5707,379 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+
+<script id="market-and-news-script">
+(function(){
+  'use strict';
+  // Source: Yahoo Finance chart quote through a CORS relay, with safe error handling.
+  // Note that free financial quotes can be delayed and this endpoint has no guaranteed uptime.
+  var COMPANIES = {AAPL:1, DAL:1, DIS:1, LUV:1, MGM:1, SPCX:1};
+  var QUOTE_REFRESH_MS = 90*1000;
+  var REFRESH_MS = 15*60*1000;
+  // Albuquerque and New Mexico headlines only. Publisher RSS is loaded through a
+  // CORS-safe relay when necessary because this dashboard is a standalone HTML file.
+  // Google News search feeds are a backup, not a replacement for local newsrooms.
+  var FEEDS = [
+    {name:'KRQE', url:'https://www.krqe.com/feed/', count:18, checkLocal:true},
+    {name:'KOB 4', url:'https://www.kob.com/rssFeeds/rss500', count:18, checkLocal:true},
+    {name:'KOAT 7', url:'https://www.koat.com/topstories-rss', count:18, checkLocal:true},
+    {name:'Source NM', url:'https://sourcenm.com/feed/', count:18, checkLocal:true},
+    {name:'City Desk ABQ', url:'https://citydesk.org/feed/', count:18, checkLocal:false},
+    {name:'NM Headlines', url:'https://news.google.com/rss/search?q=New%20Mexico%20when%3A4d&hl=en-US&gl=US&ceid=US%3Aen', count:18, checkLocal:true},
+    {name:'Albuquerque', url:'https://news.google.com/rss/search?q=Albuquerque%20New%20Mexico%20when%3A4d&hl=en-US&gl=US&ceid=US%3Aen', count:18, checkLocal:true}
+  ];
+  var lastSuccess = 0;
+  var loading = false;
+
+  function readableTime(date) {
+    return new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'}).format(date);
+  }
+  // Standard US equity market hours, 9:30 AM–4 PM ET, including scheduled holidays and early closes.
+  // This is an exchange-calendar indicator, not a claim that a data feed is currently updating.
+  function nthWeekday(y,m,weekday,n) {
+    var first=new Date(Date.UTC(y,m-1,1)).getUTCDay();
+    return 1+((weekday-first+7)%7)+7*(n-1);
+  }
+  function lastWeekday(y,m,weekday) {
+    var last=new Date(Date.UTC(y,m,0));
+    return last.getUTCDate()-((last.getUTCDay()-weekday+7)%7);
+  }
+  function observedDay(y,m,d) {
+    var dow=new Date(Date.UTC(y,m-1,d)).getUTCDay();
+    if(dow===6) return [m,d-1];
+    if(dow===0) return [m,d+1];
+    return [m,d];
+  }
+  function easterSunday(y) {
+    var a=y%19, b=Math.floor(y/100), c=y%100, d=Math.floor(b/4), e=b%4;
+    var f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3);
+    var h=(19*a+b-d-g+15)%30, i=Math.floor(c/4), k=c%4;
+    var l=(32+2*e+2*i-h-k+7)%7, m=Math.floor((a+11*h+22*l)/451);
+    var month=Math.floor((h+l-7*m+114)/31), day=((h+l-7*m+114)%31)+1;
+    return new Date(Date.UTC(y,month-1,day));
+  }
+  function marketHoliday(y,mo,d) {
+    var key=function(m,dd){return mo===m && d===dd;};
+    // NYSE does not observe New Year's Day on the preceding Friday when January 1 falls Saturday.
+    if(key(1,1) || (new Date(Date.UTC(y,0,1)).getUTCDay()===0 && key(1,2))) return true;
+    if(key(1,nthWeekday(y,1,1,3)) || key(2,nthWeekday(y,2,1,3))) return true;
+    var goodFriday=easterSunday(y);goodFriday.setUTCDate(goodFriday.getUTCDate()-2);
+    if(key(goodFriday.getUTCMonth()+1,goodFriday.getUTCDate()))return true;
+    if(key(5,lastWeekday(y,5,1))) return true;
+    var june=observedDay(y,6,19), july=observedDay(y,7,4), christmas=observedDay(y,12,25);
+    if((y>=2022 && key(june[0],june[1])) || key(july[0],july[1]) || key(christmas[0],christmas[1]))return true;
+    if(key(9,nthWeekday(y,9,1,1)) || key(11,nthWeekday(y,11,4,4)))return true;
+    return false;
+  }
+  function updateMarketSession() {
+    var el=document.getElementById('marketSessionStatus');
+    if(!el) return;
+    var parts=new Intl.DateTimeFormat('en-US',{
+      timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',
+      weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+    }).formatToParts(new Date());
+    var p={};parts.forEach(function(part){p[part.type]=part.value;});
+    var y=+p.year,mo=+p.month,d=+p.day,wd=p.weekday,minutes=(+p.hour)*60+(+p.minute);
+    var weekend=(wd==='Sat'||wd==='Sun');
+    var closed=weekend||marketHoliday(y,mo,d);
+    var thanksgiving=nthWeekday(y,11,4,4);
+    // NYSE's published early closures: after Thanksgiving; Christmas Eve when a trading day;
+    // July 3 when Independence Day falls on Tuesday (for example, 2028).
+    var july4weekday=new Date(Date.UTC(y,6,4)).getUTCDay();
+    var early=(mo===11 && d===thanksgiving+1) || (mo===12 && d===24) || (mo===7 && d===3 && july4weekday===2);
+    var sessionEnd=early?13*60:16*60;
+    var isOpen=!closed && minutes>=9*60+30 && minutes<sessionEnd;
+    el.textContent=isOpen?'Market Open':'Market Closed';
+    el.classList.toggle('is-open',isOpen);
+    el.title='Regular US stock market session, Eastern Time: '+(early?'9:30 AM–1:00 PM':'9:30 AM–4:00 PM')+'. Does not reflect unscheduled exchange halts.';
+  }
+  function readSelection() {
+    try {return localStorage.getItem('cinimod-market-stock') || 'LUV';} catch(e) {return 'LUV';}
+  }
+  var quoteController=null;
+  var quoteRequestId=0;
+  var selectedStock='LUV';
+  var lastQuoteAt=0;
+  function paintQuote(price, prevClose, time, currency) {
+    var wrap=document.getElementById('marketQuote');
+    var value=document.getElementById('marketPrice');
+    var direction=document.getElementById('marketDirection');
+    var formatter=new Intl.NumberFormat('en-US',{style:'currency',currency:currency||'USD',minimumFractionDigits:2,maximumFractionDigits:2});
+    value.textContent=formatter.format(price);
+    var delta=price-prevClose;
+    direction.className='mn-direction '+(delta>0.005?'up':delta< -0.005?'down':'flat');
+    direction.textContent=delta>0.005?'▲':delta< -0.005?'▼':'–';
+    direction.setAttribute('aria-label',delta>0.005?'up from previous close':delta< -0.005?'down from previous close':'unchanged from previous close');
+    wrap.className='mn-price';
+    var updated=time?new Date(time*1000):new Date();
+    wrap.title=selectedStock+' · '+formatter.format(price)+' ('+(delta>=0?'+':'')+formatter.format(delta)+') versus prior close. Quote: '+updated.toLocaleString()+'; data may be delayed.';
+    lastQuoteAt=Date.now();
+  }
+  function quoteError() {
+    var wrap=document.getElementById('marketQuote');
+    document.getElementById('marketPrice').textContent='Price unavailable';
+    var dir=document.getElementById('marketDirection');
+    dir.className='mn-direction';dir.textContent='';dir.removeAttribute('aria-label');
+    wrap.className='mn-price is-error';
+    wrap.title='Could not retrieve a current quote. Internet and the market data service are required. Will retry automatically.';
+  }
+  async function requestQuote(symbol,signal) {
+    // Yahoo Finance public chart endpoint does not expose CORS headers. A relay is
+    // required for standalone HTML files opened from a computer or phone.
+    var paths=[
+      'https://proxy.cors.dev/https://query1.finance.yahoo.com/v8/finance/chart/',
+      'https://proxy.cors.dev/https://query2.finance.yahoo.com/v8/finance/chart/',
+      'https://api.allorigins.win/raw?url=https%3A%2F%2Fquery1.finance.yahoo.com%2Fv8%2Ffinance%2Fchart%2F'
+    ];
+    var error=null;
+    for (var i=0;i<paths.length;i++) {
+      if (signal.aborted) throw new Error('cancelled');
+      var url=(i===2)
+        ? paths[i]+encodeURIComponent(symbol)+'%3Frange%3D1d%26interval%3D1d'
+        : paths[i]+encodeURIComponent(symbol)+'?range=1d&interval=1d';
+      try {
+        var response=await fetch(url,{
+          signal:signal,credentials:'omit',cache:'no-store'
+        });
+        if (!response.ok) throw new Error('Market data HTTP '+response.status);
+        var body=await response.json();
+        var result=body && body.chart && body.chart.result && body.chart.result[0];
+        var meta=result && result.meta;
+        if (!meta) throw new Error('No market data');
+        var price=Number(meta.regularMarketPrice);
+        var prev=Number(meta.chartPreviousClose ?? meta.previousClose);
+        if (!Number.isFinite(price)||price<=0||!Number.isFinite(prev)||prev<=0) throw new Error('Missing price or previous close');
+        return {price:price,prevClose:prev,currency:meta.currency,time:meta.regularMarketTime};
+      } catch(e) {
+        if(signal.aborted) throw e;
+        error=e;
+      }
+    }
+    throw error || new Error('No price source');
+  }
+  async function refreshQuote(force) {
+    if(document.hidden && !force) return;
+    var symbol=selectedStock;
+    var requestId=++quoteRequestId;
+    if(quoteController) quoteController.abort();
+    quoteController=new AbortController();
+    var controller=quoteController;
+    var timeout=setTimeout(function(){controller.abort();},27000);
+    var quote=document.getElementById('marketQuote');
+    if(!lastQuoteAt || force) {
+      quote.className='mn-price is-loading';
+      document.getElementById('marketPrice').textContent='Loading…';
+      var direction=document.getElementById('marketDirection');
+      direction.className='mn-direction';direction.textContent='';
+      quote.title='Fetching '+symbol+' market price';
+    }
+    try {
+      var data=await requestQuote(symbol,controller.signal);
+      if(requestId!==quoteRequestId||symbol!==selectedStock) return;
+      paintQuote(data.price,data.prevClose,data.time,data.currency);
+    } catch(e) {
+      if(requestId!==quoteRequestId) return;
+      console.warn('Market quote unavailable for '+symbol,e);
+      // Never display a quote for a different symbol or an unverified number.
+      quoteError();
+    } finally {clearTimeout(timeout);}
+  }
+  function setStock(symbol) {
+    if(!Object.prototype.hasOwnProperty.call(COMPANIES,symbol)) symbol='LUV';
+    selectedStock=symbol;
+    document.getElementById('stockCompanySelect').value=symbol;
+    lastQuoteAt=0;
+    refreshQuote(true);
+    try {localStorage.setItem('cinimod-market-stock',symbol);} catch(e) {}
+  }
+  function validLink(value) {
+    try {
+      var url=new URL(value);
+      return (url.protocol==='https:'||url.protocol==='http:') ? url.href : '';
+    } catch(e) {return '';}
+  }
+  function localHeadline(title,description,link) {
+    // Remove broad national items from publishers' generic top-news feeds.
+    // A link to a local category can also identify an Albuquerque story whose
+    // headline does not explicitly name its location.
+    var text=(title+' '+description+' '+link).toLowerCase();
+    return /\b(new mexico|new mexican|new mexicans|albuquerque|abq|burque|santa fe|rio rancho|bernalillo|las cruces|farmington|roswell|gallup|taos|los alamos|carlsbad|hobbs|clovis|ruidoso|silver city|alamogordo|socorro|corrales|belen|los lunas|sandoval|rio grande|isotopes|balloon fiesta|aps|unm|nmsu|pnm|n\.m\.)\b/i.test(text)
+      || /\/news\/(new-mexico|albuquerque|albuquerque-metro|local-news)\//i.test(link);
+  }
+  function parseRss(xmlText,feed) {
+    var xml=new DOMParser().parseFromString(xmlText,'application/xml');
+    if (xml.querySelector('parsererror')) throw new Error(feed.name+': invalid RSS');
+    var items=Array.from(xml.querySelectorAll('item'));
+    if (!items.length) throw new Error(feed.name+': no RSS entries');
+    return items.slice(0,feed.count).map(function(item){
+      var field=function(tag) {var n=item.querySelector(tag);return n ? (n.textContent||'').trim():'';};
+      var title=field('title').replace(/\s*[|\-] (KRQE|KOB 4|KOAT 7)\s*$/i,'');
+      var url=validLink(field('link'));
+      var date=new Date(field('pubDate')||'');
+      if (!title||!url) return null;
+      var description=field('description');
+      if (feed.checkLocal && !localHeadline(title,description,url)) return null;
+      return { title:title, url:url, source:feed.name, date: Number.isNaN(date.getTime())? null:date };
+    }).filter(Boolean);
+  }
+  async function loadFeed(feed) {
+    // Some RSS publishers do not allow a browser to access their XML directly.
+    // These public CORS services can relay the XML for locally-opened HTML.
+    // If a relay fails, try the others rather than blocking the whole ticker.
+    var candidates=[
+      feed.url,
+      'https://proxy.cors.dev/'+feed.url,
+      'https://api.allorigins.win/raw?url='+encodeURIComponent(feed.url)
+    ];
+    var lastError;
+    for(var i=0;i<candidates.length;i++) {
+      var controller=new AbortController();
+      var timeout=setTimeout(function(){controller.abort();},6500);
+      try {
+        var response=await fetch(candidates[i],{signal:controller.signal,credentials:'omit',cache:'no-store'});
+        if (!response.ok) throw new Error(feed.name+': HTTP '+response.status);
+        var headlines=parseRss(await response.text(),feed);
+        if (!headlines.length) throw new Error(feed.name+': no local headlines');
+        return headlines;
+      } catch(err) {
+        lastError=err;
+      } finally {clearTimeout(timeout);}
+    }
+    console.warn('Local news feed unavailable:',feed.name,lastError);
+    return [];
+  }
+  function resetScroll() {
+    var track=document.getElementById('marketNewsTrack');
+    if (!track||!track.classList.contains('is-running')) return;
+    track.classList.remove('is-running');
+    track.style.transform='translateX(0)';
+    void track.offsetWidth;
+    track.style.transform='';
+    track.classList.add('is-running');
+  }
+  function createStory(story) {
+    var a=document.createElement('a');
+    a.className='mn-news-story';
+    a.href=story.url;
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    a.title=story.title+' ('+story.source+')';
+    var dot=document.createElement('span');
+    dot.className='mn-story-dot';
+    dot.setAttribute('aria-hidden','true');
+    var date=document.createElement('span');
+    date.className='mn-story-date';
+    date.textContent=story.date?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'}).format(story.date):'NEWS';
+    var source=document.createElement('span');
+    source.className='mn-story-source';
+    source.textContent=story.source;
+    var headline=document.createElement('span');
+    headline.textContent=story.title;
+    a.append(dot,date,source,headline);
+    return a;
+  }
+  function renderNews(stories) {
+    var track=document.getElementById('marketNewsTrack');
+    var group=document.createElement('div');
+    group.className='mn-news-set';
+    stories.forEach(function(item){group.appendChild(createStory(item));});
+    // Identical second group produces a seamless repeating crawl.
+    var clone=group.cloneNode(true);
+    clone.setAttribute('aria-hidden','true');
+    clone.querySelectorAll('a').forEach(function(a){a.tabIndex=-1;});
+    track.replaceChildren(group,clone);
+    track.classList.remove('is-running');
+    requestAnimationFrame(function(){
+      var width=group.getBoundingClientRect().width;
+      track.style.setProperty('--mn-news-duration',Math.max(28,Math.min(130,width/100)).toFixed(1)+'s');
+      track.classList.add('is-running');
+    });
+  }
+  async function refreshNews() {
+    if (loading) return;
+    loading=true;
+    var status=document.getElementById('marketNewsStatus');
+    var button=document.getElementById('marketNewsRefresh');
+    button.disabled=true;
+    button.classList.add('mn-spin');
+    status.textContent='Checking NM headlines…';
+    try {
+      var results=await Promise.allSettled(FEEDS.map(loadFeed));
+      var all=results.flatMap(function(result){return result.status==='fulfilled'?result.value:[];});
+      var seen=new Set();
+      var stories=all.filter(function(item){
+        var key=item.title.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        // Use only recent dates when available; never display a headline dated in the future.
+        return !item.date || (item.date.getTime()<=Date.now()+3600000 && item.date.getTime()>Date.now()-4*86400000);
+      }).sort(function(a,b){return (b.date?b.date.getTime():0)-(a.date?a.date.getTime():0);});
+      var perSource=Object.create(null);
+      stories=stories.filter(function(item){
+        var group=(item.source==='NM Headlines'||item.source==='Albuquerque')?'Google NM':item.source;
+        if ((perSource[group]||0)>=6) return false;
+        perSource[group]=(perSource[group]||0)+1;
+        return true;
+      }).slice(0,18);
+      if (!stories.length) throw new Error('No current New Mexico headlines available');
+      renderNews(stories);
+      lastSuccess=Date.now();
+      status.textContent='Updated '+readableTime(new Date(lastSuccess))+' · 15 min';
+    } catch(err) {
+      console.warn('News refresh unavailable:',err);
+      status.textContent=lastSuccess?'Retrying next cycle':'NM news temporarily unavailable';
+      if (!lastSuccess) {
+        var track=document.getElementById('marketNewsTrack');
+        var message=document.createElement('span');
+        message.className='mn-headlines-message';
+        message.textContent='Could not load headlines. Use ⟳ to try again, or read ';
+        var a=document.createElement('a');
+        a.href='https://www.krqe.com/';
+        a.target='_blank';
+        a.rel='noopener noreferrer';
+        a.style.color='#7de6f8';
+        a.textContent='KRQE News ↗';
+        message.appendChild(a);
+        track.replaceChildren(message);
+        track.classList.remove('is-running');
+      }
+    } finally {
+      loading=false;
+      button.disabled=false;
+      button.classList.remove('mn-spin');
+    }
+  }
+  function init() {
+    var select=document.getElementById('stockCompanySelect');
+    if (!select) return;
+    select.addEventListener('change',function(){setStock(select.value);});
+    document.getElementById('marketNewsRestart').addEventListener('click',resetScroll);
+    document.getElementById('marketNewsRefresh').addEventListener('click',refreshNews);
+    setStock(readSelection());
+    updateMarketSession();
+    setInterval(updateMarketSession,30000);
+    setInterval(function(){if(!document.hidden) refreshQuote(false);},QUOTE_REFRESH_MS);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden && (Date.now()-lastQuoteAt>=QUOTE_REFRESH_MS)) refreshQuote(false);
+    });
+    window.addEventListener('online',function(){refreshQuote(false);});
+    document.addEventListener('visibilitychange',updateMarketSession);
+    refreshNews();
+    setInterval(function(){
+      if (document.hidden) return;
+      if (Date.now()-lastSuccess>=REFRESH_MS) refreshNews();
+    },REFRESH_MS);
+    document.addEventListener('visibilitychange',function(){
+      if (!document.hidden && Date.now()-lastSuccess>=REFRESH_MS) refreshNews();
+    });
+    window.addEventListener('online',function(){
+      if (Date.now()-lastSuccess>=REFRESH_MS) refreshNews();
+    });
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
 })();
 </script>
