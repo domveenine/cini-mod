@@ -2,6 +2,18 @@
 
 <html lang="en">
 <head>
+<style>
+#prefs #locationPanel,#prefs #locationPanel strong,#prefs #locationHelp,#prefs #areaStatus{text-align:left}
+#prefs #locationPanel>strong{display:block}
+#prefs #areaStatus{white-space:pre-line;color:var(--fg);line-height:1.5}
+#prefs #clockOptions{padding-left:16px;border-left:2px solid var(--line);margin:0 0 10px 6px}
+#prefs #clockOptions label{font-size:13px;border:0;padding:6px 0}
+.noSeconds #clock-row .time span{display:none!important}
+#prefs #masterVolume{width:100%;padding:0;accent-color:var(--a);cursor:pointer}
+#prefs #resetDashboard{margin:16px 0 0;width:100%;color:var(--fg);border:1px solid var(--line)}
+#prefs .prefGroup{display:block;margin:18px 0 8px;font-size:15px}
+#volumeValue{color:var(--a);font-variant-numeric:tabular-nums}
+</style>
 <title>Cini·moD</title>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
@@ -44,22 +56,21 @@ button:hover,.link-tile:hover,select:hover{border-color:var(--a);color:var(--a)}
 .time span{color:var(--a);font-size:.76em}.time small{letter-spacing:0;font:600 12px monospace}
 .local{background:linear-gradient(125deg,color-mix(in srgb,var(--a) 11%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--a) 55%,var(--line))}
 .local .zone small{color:var(--a)}
-#music-player-shell{margin:var(--gap) 0;position:relative;background:linear-gradient(90deg,#070923f7,#080924ac 23%,transparent 53%),var(--art) center 54%/cover;color:white;padding:clamp(22px,2.25vw,38px) 3%;border-color:#57438c}
+#music-player-shell{margin:var(--gap) 0;position:relative;background:linear-gradient(90deg,#070923f7,#080924ac 23%,transparent 53%),var(--art) center 54%/cover;color:white;padding:calc(clamp(22px,2.25vw,38px) - 10px) 3%;border-color:#57438c}
 .music-visualizer{display:inline-flex;align-items:center;vertical-align:middle;height:22px;gap:3px;margin-right:9px}
 i{width:3px;border-radius:4px;background:#ff74ba}
 .is-playing i{animation:pulse .58s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scaleY(.28)}}
 .radio-tag{display:inline;color:#ff92ca;letter-spacing:2px;vertical-align:middle;font-size:12px}
-#radioCounter{position:absolute;top:4px;left:9px;z-index:3;padding:2px 5px;border-radius:999px;background:rgba(180,180,190,.08);font:500 9px/11px system-ui;font-variant-numeric:tabular-nums;color:rgba(175,175,180,.60);pointer-events:none}
 #radioName{font-size:clamp(33px,3.6vw,56px);letter-spacing:-.045em;font-weight:750;margin:11px 0 3px}
-#nowPlaying:not([hidden]){display:flex;align-items:baseline;gap:10px;position:relative;z-index:2;margin-top:10px;max-width:650px;text-align:left;font-size:15px;line-height:1.4;text-shadow:0 1px 4px #000,0 0 8px #060924}
+.track-slot{height:21px;margin-top:10px}
+#nowPlaying:not([hidden]){display:flex;align-items:baseline;gap:10px;position:relative;z-index:2;max-width:650px;text-align:left;font-size:15px;line-height:1.4;text-shadow:0 1px 4px #000,0 0 8px #060924}
 #nowPlaying small{flex:none;color:#60f6ea;font:700 11px monospace;letter-spacing:1px;text-transform:capitalize}
 #songInfo{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;line-height:21px}
 #songTitle{font-weight:600}
 #songArtist{color:#d8dbff}
 #songArtist:not(:empty)::before{content:" · "}
-#nowPlaying[data-empty] strong{color:#d8dbff;font-weight:400}
-#nowPlaying:not([hidden]) + .music-controls{margin-top:14px}
+.track-slot + .music-controls{margin-top:14px}
 @media(max-width:480px){#nowPlaying:not([hidden]){gap:6px}#nowPlaying small{font-size:10px;letter-spacing:.5px}#songInfo{font-size:13px}}
 #radioSubtitle{color:#d8dbff;font-size:16px}
 .music-controls{margin-top:22px}
@@ -198,7 +209,7 @@ textarea{resize:vertical;min-height:226px;margin:0 0 12px;line-height:1.6}
 .card{padding:15px}#market-news-bar{padding:8px 12px}
 .mn-news-section{display:grid;grid-template-columns:1fr auto;gap:4px 10px}.mn-news-window{grid-row:2;grid-column:1/-1}
 
-#music-player-shell{padding:20px;background-position:center,57% center;background-image:linear-gradient(90deg,#06091eef,transparent 95%),var(--art)}
+#music-player-shell{padding:10px 20px;background-position:center,57% center;background-image:linear-gradient(90deg,#06091eef,transparent 95%),var(--art)}
 .music-controls{flex-wrap:wrap;gap:8px}#radioStatus{width:100%;margin:0}
 .link-tile{font-size:12px;padding:8px}
 }
@@ -264,11 +275,11 @@ html:has(#prefs[open]),body:has(#prefs[open]){overflow:hidden;overscroll-behavio
 #prefs .hint:empty{display:none}
 body,dialog,input::placeholder{ text-transform:capitalize }
 button,select{ text-transform:inherit }
-#locationHelp{ text-transform:none;text-align:center;line-height:1.6 }
-#areaStatus{text-align:center}
+#locationHelp{ text-transform:none;text-align:left;line-height:1.6 }
+#areaStatus{text-align:left}
 #cityQuery,.metrics,.netNumbers,.fstats span[title="Altitude"],.fuelDistance{ text-transform:none }
 #locationHelp strong{color:var(--fg)}
-#prefs #areaStatus{text-transform:capitalize}
+#prefs #areaStatus{text-transform:none}
 #prefs #areaUpdate,#prefs #areaClear{font-size:13px;padding:10px 7px}
 #prefs label,.tools,.dataLine{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #prefs label{color:var(--fg);padding:10px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
@@ -448,11 +459,10 @@ html[data-mode=light] #tipDialog{background:#f7f9ff}
 <div class="switch" aria-label="Appearance" role="group"><button data-mode="auto" title="Albuquerque Sunrise And Sunset">Auto</button><button data-mode="light" aria-label="Light Mode" title="Light Mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button data-mode="dark" aria-label="Dark Mode" title="Dark Mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button><button id="gear" title="Widget Settings" aria-label="Widget Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.7 3-1.3 2.2.6 1.6 2.1 1v3l-2.6.6-1 2 1 2-3 2-2-1-1.5.5L13 23h-3l-.7-2.5-2-.9-2 1-2.8-2.8 1.3-2.1-.7-1.8L1 13v-3l2.5-.8 1-2-1-2 3-2 2 1 1-.3Z"/></svg></button></div></header>
 <section aria-label="World Clocks" id="clock-row"></section>
 <section id="music-player-shell" aria-label="Live Radio">
-<span id="radioCounter"></span>
 <div class="music-visualizer" id="audioVisualizer" aria-hidden="true"><i style="height:7px;animation-delay:-0ms"></i><i style="height:15px;animation-delay:-137ms"></i><i style="height:22px;animation-delay:-274ms"></i><i style="height:12px;animation-delay:-411ms"></i><i style="height:26px;animation-delay:-548ms"></i><i style="height:18px;animation-delay:-685ms"></i><i style="height:8px;animation-delay:-822ms"></i></div>
 <div class="radio-tag">Live Radio</div>
 <div id="radioName"></div><div id="radioSubtitle"></div>
-<div id="nowPlaying" hidden aria-live="polite" aria-atomic="true"><small>♫ Now Playing</small><span id="songInfo"><strong id="songTitle"></strong><span id="songArtist"></span></span></div>
+<div class="track-slot"><div id="nowPlaying" hidden aria-live="polite" aria-atomic="true"><small>♫ Now Playing</small><span id="songInfo"><strong id="songTitle"></strong><span id="songArtist"></span></span></div></div>
 <div class="music-controls">
 <button id="radioPrevBtn" aria-label="Previous Station" onclick="radioShift(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5 8 12l10 7Z"/></svg></button>
 <button id="radioPlayBtn" aria-label="Play Live Radio" onclick="radioToggle()"><span id="radioPlayIcon">▶</span><span id="radioPlayLabel">Play</span></button>
@@ -1078,14 +1088,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var stations = [
     {name:'Hawaiian Rainbow', subtitle:'Hawai‘i Hula', kind:'rainbow', gain:1.30, sources:['https://s1.autopo.st/proxy/nqjchago?mp=/stream']},
-    {name:'Island 98.5', subtitle:'Hawai‘i Contemporary', ihr:821, gain:0.32},
-    {name:'Island 98.9', subtitle:'Hawai‘i Reggae', kind:'live365', gain:0.28, sources:['https://streaming.live365.com/a53788','https://das-edge11-live365-dal03.cdnstream.com/a53788']},
-    {name:'KISS 97.3', subtitle:'Albuquerque Hip-Hop & R&B', kind:'kiss', gain:0.32, sources:['https://live.amperwave.net/direct/agmedia28-kkssfmmp3-ibc3']},
-    {name:'KANW 89.1', subtitle:'New Mexico Music', gain:0.32, sources:['https://playerservices.streamtheworld.com/api/livestream-redirect/KANWFM.mp3']},
-    {name:'Evolution', subtitle:'Electronic Dance Music', ihr:5953, gain:0.32},
-    {name:'Energy 98', subtitle:'Euro Dance & Club Remixes', kind:'energy', gain:0.32, sources:['https://listen.181fm.com/181-energy98_128k.mp3']},
-    {name:'Hit Nation', subtitle:"Today's Biggest Hits", ihr:4422, gain:0.32},
-    {name:'REAL 92.3', subtitle:'Los Angeles Hip-Hop', ihr:181, gain:0.32}
+    {name:'Island 98.5', subtitle:'Hawai‘i Contemporary', ihr:821, gain:0.50},
+    {name:'Island 98.9', subtitle:'Hawai‘i Reggae', kind:'live365', gain:0.50, sources:['https://streaming.live365.com/a53788','https://das-edge11-live365-dal03.cdnstream.com/a53788']},
+    {name:'KISS 97.3', subtitle:'Albuquerque Hip-Hop & R&B', kind:'kiss', gain:0.50, sources:['https://live.amperwave.net/direct/agmedia28-kkssfmmp3-ibc3']},
+    {name:'KANW 89.1', subtitle:'New Mexico Music', gain:0.50, sources:['https://playerservices.streamtheworld.com/api/livestream-redirect/KANWFM.mp3']},
+    {name:'Evolution', subtitle:'Electronic Dance Music', ihr:5953, gain:0.50},
+    {name:'Energy 98', subtitle:'Euro Dance & Club Remixes', kind:'energy', gain:0.50, sources:['https://listen.181fm.com/181-energy98_128k.mp3']},
+    {name:'Hit Nation', subtitle:"Today's Biggest Hits", ihr:4422, gain:0.50},
+    {name:'REAL 92.3', subtitle:'Los Angeles Hip-Hop', ihr:181, gain:0.50}
   ];
   stations.forEach(function(st){
     if(st.ihr){
@@ -1104,7 +1114,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var lastProgressAt = Date.now();
   var initialized = false;
   var retryDelays = [1000, 2000, 5000, 10000, 15000, 30000, 60000];
-  var MASTER_VOLUME = 100; // Overall player level (0-100). Change this if you want to adjust all stations together.
+  var MASTER_VOLUME = 100;
+  document.addEventListener('dashboardVolume',function(){
+    MASTER_VOLUME=document.getElementById('masterVolume').valueAsNumber;
+    applyStationVolume();
+  }); // Overall player level (0-100). Change this if you want to adjust all stations together.
 
   function el(id){ return document.getElementById(id); }
   function audio(){ return el('radioAudio'); }
@@ -1132,18 +1146,13 @@ document.addEventListener('DOMContentLoaded', function () {
       trackSession.request?.abort();
       trackSession=null;
     }
-    el('nowPlaying').hidden=true;
-    el('songTitle').textContent=el('songArtist').textContent='';
+    displayTrack();
   }
-  function displayTrack(title,artist,message){
-    const box=el('nowPlaying');
-    box.toggleAttribute('data-empty',!title);
-    const liveOnly=!title&&!message&&station().kind==='live365';
-    el('songTitle').textContent=title||message||(liveOnly?'KITH 98.9 FM · Kaua‘i':'Song details unavailable');
-    el('songInfo').title=title?[title,artist].filter(Boolean).join(' · ').replace(/(^|\s)\p{Ll}/gu,c=>c.toUpperCase()):liveOnly?'Island 98.9 Is Not Reporting A Song Title.':'';
-
+  function displayTrack(title='',artist=''){
+    el('nowPlaying').hidden=!title;
+    el('songTitle').textContent=title;
     el('songArtist').textContent=title?artist:'';
-    box.hidden=false;
+    el('songInfo').title=title?[title,artist].filter(Boolean).join(' · ').replace(/(^|\s)\p{Ll}/gu,c=>c.toUpperCase()):'';
   }
   function cleanTrack(value){
     const name=typeof value==='string'?value.replace(/\s+/g,' ').trim().replace(/\s+\[(?!live\]|mix\]|edit\]|remix\]|hd\]|\d{4}\])[a-z0-9]{3}\]$/i,''):'';
@@ -1194,7 +1203,7 @@ document.addEventListener('DOMContentLoaded', function () {
       energy:'https://api.181.fm/V3/e98/api.php?path=/now-playing/181-energy98'
     }[st.kind];
     if(!url&&st.kind!=='rainbow')return;
-    displayTrack('','','Checking song details…');
+    displayTrack();
     async function refresh(){
       if(session!==trackSession)return;
       const request=session.request=new AbortController();
@@ -1235,7 +1244,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function show(){
     var st=station();
-    el('radioCounter').textContent=(index+1)+'/'+stations.length;
     var n=el('radioName'), sub=el('radioSubtitle');
     if(n) n.textContent=st.name;
     if(sub) sub.textContent=st.subtitle;
@@ -1944,10 +1952,15 @@ document.addEventListener('DOMContentLoaded', function () {
 <p id="cityStatus" role="status"></p><div id="cityResults"></div>
 <button id="cityReset" type="button"></button>
 </dialog>
-<dialog id="prefs" aria-labelledby="prefTitle"><div class="tools"><h2 id="prefTitle">Widget Settings</h2><button id="done" class="primary">Done</button></div><p class="hint" id="prefInfo"></p>
-<label for="keepAwake">Keep Screen Awake<input type="checkbox" role="switch" id="keepAwake" aria-describedby="awakeStatus"></label>
-<p class="hint" id="awakeStatus" role="status"></p>
-<section style="margin:12px 0 16px"><strong>Location</strong><p class="hint" id="locationHelp">Your approximate location is saved for Live Flights and Gas Prices until you update it.<br>Click <strong>Forget Location</strong> to reset to the default location.</p><p class="hint" role="status" id="areaStatus"></p><div class="tools"><button id="areaUpdate">Use My Location</button><button id="areaClear">Forget Location</button></div></section><div id="choices"></div><button id="showAll">Show All</button>
+<dialog id="prefs" aria-labelledby="prefTitle"><div class="tools"><h2 id="prefTitle">Widget Settings</h2><button id="done" class="primary">Done</button></div><p class="hint" id="prefInfo"></p><div id="clockOptions">
+<label>Show Seconds<input type="checkbox" id="seconds"></label>
+<label>Highlight Local Time Zone<input type="checkbox" id="highlight"></label>
+</div>
+<strong class="prefGroup">Live Radio</strong>
+<label for="masterVolume">Master Volume <output id="volumeValue" for="masterVolume"></output></label>
+<input type="range" min="0" max="100" id="masterVolume">
+<section id="locationPanel" style="margin:12px 0 16px"><strong>Location</strong><p class="hint" id="locationHelp">Your location is saved for Clocks, Live Flights, and Gas Prices until you update it.<br>Click <strong>Forget Location</strong> to reset to the default location.</p><p class="hint" role="status" id="areaStatus"></p><div class="tools"><button id="areaUpdate">Use My Location</button><button id="areaClear">Forget Location</button></div></section><strong class="prefGroup">Visible Widgets</strong><div id="choices"></div><button id="showAll">Show All</button>
+<button id="resetDashboard">Reset All Settings</button>
 <div class="widget-help">
 <h2>Data Sources</h2>
 <h3>Live Flights</h3>
@@ -1977,10 +1990,11 @@ function apply(){
 for(const [key,name] of Object.entries(widgets)){
  const label=document.createElement('label'),box=document.createElement('input');
  box.type='checkbox';box.checked=!prefs[key];box.onchange=()=>{prefs[key]=!box.checked;apply();save();if(key==='#airCard')flights();if(key==='#gasCard'&&box.checked)updateFuel()};
- label.append(name,box);$('choices').append(label)
+ label.append(name,box);$('choices').append(label);
+ if(key==='#clock-row')$('choices').append($('clockOptions'))
 }
 $('gear').onclick=()=>$('prefs').showModal();$('done').onclick=()=>$('prefs').close();
-$('showAll').onclick=()=>{document.querySelectorAll('#choices input:not(:checked)').forEach(b=>b.click())};
+$('showAll').onclick=()=>{document.querySelectorAll('#choices > label > input:not(:checked)').forEach(b=>b.click())};
 
 function line(parent,name,value,url){
  const row=document.createElement('div'),a=document.createElement('a'),v=document.createElement('span');
@@ -2096,8 +2110,17 @@ function readArea(){
  }catch{}
  return null
 }
+function areaLabel(){
+ if(area.city)return 'Default Location · Central Albuquerque';
+ const {lat,lon}=area;
+ const coordinates=Math.abs(lat).toFixed(3)+'° '+(lat<0?'S':'N')+', '+Math.abs(lon).toFixed(3)+'° '+(lon<0?'W':'E');
+ const nearby=Array.from(document.querySelectorAll('.weather-card[data-city]'),({dataset:d})=>({
+   name:d.city,distance:miles(lat,lon,Number(d.lat),Number(d.lon))
+ })).filter(c=>c.distance<=15).sort((a,b)=>a.distance-b.distance)[0];
+ return 'Current Location'+(nearby?' · Near '+nearby.name:'')+'\n'+coordinates;
+}
 function areaControls(){
- $('areaStatus').textContent=areaBusy?'Finding Your Location…':areaNote||(area.city?'Default Location · Central Albuquerque':'');
+ $('areaStatus').textContent=areaBusy?'Finding Your Location…':[areaNote,areaLabel()].filter(Boolean).join('\n');
  $('areaUpdate').textContent=area.city?'Use My Location':'Update Location';
  $('areaClear').disabled=area.city||areaBusy;
  for(const id of ['areaUpdate','locate','near'])$(id).disabled=areaBusy;
@@ -2471,6 +2494,35 @@ function updateFuel(){
  if(!areaBusy)element(gasInfo,'button','Use central Albuquerque').onclick=()=>setArea({lat:35.08,lon:-106.65,city:true})
 }
 $('near').onclick=()=>area?updateFuel():requestArea();
+const volumeControl=$('masterVolume');
+function updateDisplay(){
+ document.documentElement.classList.toggle('noSeconds',prefs.seconds===false);
+ document.querySelectorAll('#clock-row .clock').forEach((el,i)=>{
+   el.classList.toggle('local',prefs.highlight!==false && zones[i]===local);
+ });
+}
+for(const id of ['seconds','highlight']){
+ const input=$(id);
+ input.checked=prefs[id]??true;
+ input.onchange=()=>{
+   prefs[id]=input.checked;
+   updateDisplay();save();
+ };
+}
+function setVolume(){
+ $('volumeValue').value=volumeControl.value+'%';
+ document.dispatchEvent(new Event('dashboardVolume'));
+}
+volumeControl.value=prefs.volume??100;
+volumeControl.oninput=()=>{prefs.volume=volumeControl.valueAsNumber;setVolume();save()};
+$('resetDashboard').onclick=()=>{
+ if(!confirm('Reset all dashboard settings, including saved location, weather cities, clocks, appearance, widgets and radio? Speed test history will stay. The dashboard will reload.'))return;
+ try{
+   for(const key of ['cinimod-appearance','cinimod-clock','cinimod.weather.slots.v1','cinimod.radio.name.v2','radioStationIndex',areaKey,'cinimod.widgets.v1'])localStorage.removeItem(key);
+   window.location.reload();
+ }catch{$('prefInfo').textContent='Could not reset all settings. Check browser storage access.'}
+};
+updateDisplay();setVolume();
 setArea(readArea(),false);
 const netKey='cinimod.speed.history.v1';
 let runs=[];
@@ -4790,66 +4842,6 @@ get('camClose').onclick=()=>zoom.close();
 zoom.onclose=sync;
 document.addEventListener('visibilitychange',sync);
 new IntersectionObserver(rows=>{visible=rows[0].isIntersecting;sync()},{rootMargin:'150px'}).observe(root);
-})();
-</script><script>
-(()=>{
- const toggle=document.getElementById('keepAwake');
- const status=document.getElementById('awakeStatus');
- const key='cinimod.keepAwake.v1';
- const report=message=>{status.textContent=message};
- toggle.checked=false;
- if(!navigator.wakeLock?.request){
-   toggle.disabled=true;
-   report('Screen wake lock is unavailable here. Try opening the dashboard directly in a supported browser.');
-   return;
- }
- try{toggle.checked=localStorage.getItem(key)==='on'}catch{}
- let lock=null, pending=false, away=false;
- const visible=()=>!away && document.visibilityState==='visible';
- function saveChoice(){
-   try{localStorage.setItem(key,toggle.checked?'on':'off')}catch{}
- }
- function stop(message){
-   toggle.checked=false;
-   saveChoice();
-   report(message);
- }
- async function update(){
-   if(!toggle.checked || !visible()){
-     const old=lock;
-     lock=null;
-     if(old) old.release().catch(()=>{});
-     report(toggle.checked?'Paused until the dashboard is visible.':'Prevents screen sleep while the dashboard is visible.');
-     return;
-   }
-   if(pending || (lock && !lock.released))return;
-   pending=true;
-   report('Requesting screen wake lock…');
-   try{
-     const next=await navigator.wakeLock.request('screen');
-     if(!toggle.checked || !visible()){
-       next.release().catch(()=>{});
-       return;
-     }
-     lock=next;
-     const released=()=>{
-       if(lock!==next)return;
-       lock=null;
-       if(!visible())update();
-       else stop('Your device released the screen wake lock. Turn it back on to retry.');
-     };
-     next.addEventListener('release',released,{once:true});
-     if(next.released)released();
-     else report('Active while the dashboard is visible.');
-   }catch{
-     if(toggle.checked && visible())stop('Wake lock denied. Check browser permissions or power settings and try again.');
-   }finally{pending=false}
- }
- toggle.addEventListener('change',()=>{saveChoice();update()});
- document.addEventListener('visibilitychange',update);
- window.addEventListener('pagehide',()=>{away=true;update()});
- window.addEventListener('pageshow',()=>{away=false;update()});
- update();
 })();
 </script></body>
 </html>
