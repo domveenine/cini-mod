@@ -1075,11 +1075,22 @@ document.addEventListener('DOMContentLoaded', function () {
   'use strict';
 
   var stations = [
-    // Per-station trim values balance the stations by ear. Hawaiian Rainbow is the reference level.
-    {name:'Island 98.9', subtitle:'Hawai‘i Reggae', gain:0.28, sources:['https://streaming.live365.com/a53788','https://das-edge11-live365-dal03.cdnstream.com/a53788']},
-    {name:'Island 98.5', subtitle:'Hawai‘i Contemporary', gain:0.32, sources:['https://stream.revma.ihrhls.com/zc821','https://stream.revma.ihrhls.com/zc821/hls.m3u8']},
-    {name:'Hawaiian Rainbow', subtitle:'Hawai‘i Hula', gain:1.30, sources:['https://s1.autopo.st/proxy/nqjchago?mp=/stream']}
+    {name:'Hawaiian Rainbow', subtitle:'Hawai‘i Hula', kind:'rainbow', gain:1.30, sources:['https://s1.autopo.st/proxy/nqjchago?mp=/stream']},
+    {name:'Island 98.5', subtitle:'Hawai‘i Contemporary', ihr:821, gain:0.32},
+    {name:'Island 98.9', subtitle:'Hawai‘i Reggae', kind:'live365', gain:0.28, sources:['https://streaming.live365.com/a53788','https://das-edge11-live365-dal03.cdnstream.com/a53788']},
+    {name:'KISS 97.3', subtitle:'Albuquerque Hip-Hop & R&B', kind:'kiss', gain:0.32, sources:['https://live.amperwave.net/direct/agmedia28-kkssfmmp3-ibc3']},
+    {name:'KANW 89.1', subtitle:'New Mexico Music', gain:0.32, sources:['https://playerservices.streamtheworld.com/api/livestream-redirect/KANWFM.mp3']},
+    {name:'Evolution', subtitle:'Electronic Dance Music', ihr:5953, gain:0.32},
+    {name:'Energy 98', subtitle:'Euro Dance & Club Remixes', kind:'energy', gain:0.32, sources:['https://listen.181fm.com/181-energy98_128k.mp3']},
+    {name:'Hit Nation', subtitle:"Today's Biggest Hits", ihr:4422, gain:0.32},
+    {name:'REAL 92.3', subtitle:'Los Angeles Hip-Hop', ihr:181, gain:0.32}
   ];
+  stations.forEach(function(st){
+    if(st.ihr){
+      const base='https://stream.revma.ihrhls.com/zc'+st.ihr;
+      st.sources=[base,base+'/hls.m3u8'];
+    }
+  });
 
   var index = 0;
   var sourceIndex = 0;
@@ -1125,7 +1136,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function displayTrack(title,artist,message){
     const box=el('nowPlaying');
     box.toggleAttribute('data-empty',!title);
-    const liveOnly=!title&&!message&&index===0;
+    const liveOnly=!title&&!message&&station().kind==='live365';
     el('songTitle').textContent=title||message||(liveOnly?'KITH 98.9 FM · Kaua‘i':'Song details unavailable');
     el('songInfo').title=title?[title,artist].filter(Boolean).join(' · ').replace(/(^|\s)\p{Ll}/gu,c=>c.toUpperCase()):liveOnly?'Island 98.9 Is Not Reporting A Song Title.':'';
 
@@ -1173,9 +1184,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function beginTrack(){
     if(trackSession)return;
-    const session=trackSession={station:index};
-    const url=['https://api.live365.com/station/a53788',
-      'https://api.iheart.com/api/v3/live-meta/stream/821/currentTrackMeta'][index];
+    const st=station();
+    const session=trackSession={};
+    const url=st.ihr?'https://api.iheart.com/api/v3/live-meta/stream/'+st.ihr+'/currentTrackMeta':{
+      live365:'https://api.live365.com/station/a53788',
+      kiss:'https://api-nowplaying.amperwave.net/api/v1/prtplus/nowplaying/20/6592/nowplaying.json',
+      energy:'https://api.181.fm/V3/e98/api.php?path=/now-playing/181-energy98'
+    }[st.kind];
+    if(!url&&st.kind!=='rainbow')return;
     displayTrack('','','Checking song details…');
     async function refresh(){
       if(session!==trackSession)return;
@@ -1183,13 +1199,15 @@ document.addEventListener('DOMContentLoaded', function () {
       const timeout=setTimeout(()=>request.abort(),12000);
       try{
         let track;
-        if(session.station===2){
+        if(st.kind==='rainbow'){
           track={title:await rainbowSong(request.signal)};
         }else{
           const res=await fetch(url,{signal:request.signal,cache:'no-store',referrerPolicy:'no-referrer'});
           if(!res.ok)throw Error();
           const data=await res.json();
-          track=session.station===0?data['current-track']:data;
+          track=st.kind==='live365'?data['current-track']:
+            st.kind==='kiss'?data.performances?.[0]:
+            st.kind==='energy'?data.data:data;
         }
         if(session===trackSession)displayTrack(...normalizeTrack(track));
       }catch(e){
@@ -1226,13 +1244,18 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function remember(){
-    try { localStorage.setItem('radioStationIndex', String(index)); } catch(e) {}
+    try { localStorage.setItem('cinimod.radio.name.v2', station().name); } catch(e) {}
   }
 
   function restore(){
     try {
-      var savedIndex=Number(localStorage.getItem('radioStationIndex'));
-      if(Number.isInteger(savedIndex) && savedIndex>=0 && savedIndex<stations.length) index=savedIndex;
+      const name=localStorage.getItem('cinimod.radio.name.v2');
+      const savedIndex=stations.findIndex(st=>st.name===name);
+      if(savedIndex>=0)index=savedIndex;
+      else if(!name){
+        const legacy=localStorage.getItem('radioStationIndex');
+        if(['0','1','2'].includes(legacy))index=[2,1,0][Number(legacy)];
+      }
     } catch(e) {}
   }
 
